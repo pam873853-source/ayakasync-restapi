@@ -1,7 +1,7 @@
 // AYAKA API — endpoint catalogue, per-endpoint playground, code generator and documentation.
 import {
   api, errMsg, getMeta, getMe, escapeHtml, highlightJson, icons, icon, toast, copyText, setLoading, initReveal, fmtNum, keychain, isApiKey, maskKey
-} from './app.js';
+} from './app.js?v=20261207';
 
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */

@@ -1,5 +1,5 @@
 // AYAKA API — Cloudflare Turnstile human check shown before the website.
-import { api, errMsg, icons } from './app.js';
+import { api, errMsg, icons } from './app.js?v=20261207';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);

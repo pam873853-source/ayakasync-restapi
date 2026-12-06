@@ -1,5 +1,5 @@
 // AYAKA API — authentication pages (login, register, forgot & reset password).
-import { api, errMsg, toast, setLoading, escapeHtml, icons } from './app.js';
+import { api, errMsg, toast, setLoading, escapeHtml, icons } from './app.js?v=20261207';
 
 const page = document.body.dataset.page;
 const $ = (s) => document.querySelector(s);

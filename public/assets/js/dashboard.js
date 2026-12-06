@@ -2,8 +2,8 @@
 import {
   api, errMsg, getMeta, escapeHtml, fmtNum, fmtDate, timeAgo, icons, icon, toast, openModal, confirmModal,
   copyText, setLoading, applyTheme, counter, highlightJson, keychain, moveIndicator, popIcon
-} from './app.js';
-import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS } from './endpoints.js';
+} from './app.js?v=20261207';
+import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS } from './endpoints.js?v=20261207';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
