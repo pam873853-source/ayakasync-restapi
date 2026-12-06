@@ -19,15 +19,30 @@
 <body data-page="dashboard">
   <div id="auth-gate" style="min-height:100vh;display:grid;place-items:center"><span class="spinner" aria-label="Verifying session"></span></div>
 
+  <div class="maint-screen hidden" data-maint-screen role="alert">
+    <div class="maint-screen-card">
+      <div class="icon-box"><i data-lucide="construction"></i></div>
+      <h1>Under maintenance</h1>
+      <p class="muted" data-maint-screen-msg></p>
+      <p class="dim" style="font-size:12.5px">This page checks again automatically every 30 seconds.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+        <button class="btn" data-maint-retry><i data-lucide="refresh-cw"></i> Check again</button>
+        <button class="btn btn-ghost" data-logout><i data-lucide="log-out"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app hidden" id="app">
     <aside class="sidebar" aria-label="Dashboard navigation">
       <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
-      <nav class="side-nav">
+      <nav class="side-nav" data-indicator="vertical">
+        <span class="nav-indicator" aria-hidden="true"></span>
         <div class="side-label">Workspace</div>
         <button class="side-link" data-view="overview"><i data-lucide="layout-dashboard"></i><span class="side-text">Overview</span></button>
         <button class="side-link" data-view="api-keys"><i data-lucide="key-round"></i><span class="side-text">API Keys</span></button>
         <button class="side-link" data-view="endpoints"><i data-lucide="waypoints"></i><span class="side-text">Endpoints</span></button>
         <button class="side-link" data-view="usage"><i data-lucide="chart-column"></i><span class="side-text">API Usage</span></button>
+        <button class="side-link" data-view="statistics"><i data-lucide="chart-pie"></i><span class="side-text">Statistics</span></button>
         <button class="side-link" data-view="logs"><i data-lucide="scroll-text"></i><span class="side-text">Request Logs</span></button>
         <button class="side-link" data-view="playground"><i data-lucide="terminal-square"></i><span class="side-text">API Playground</span></button>
         <div class="side-label">Platform</div>
@@ -36,6 +51,8 @@
         <div class="side-label">Account</div>
         <button class="side-link" data-view="profile"><i data-lucide="user-round"></i><span class="side-text">Profile</span></button>
         <button class="side-link" data-view="settings"><i data-lucide="settings"></i><span class="side-text">Settings</span></button>
+        <div class="side-label hidden" data-admin-only>Administration</div>
+        <button class="side-link hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span class="side-text">Admin Panel</span><span class="side-badge hidden" data-maint-badge>MAINT</span></button>
       </nav>
       <div class="side-footer">
         <button class="side-link" data-collapse title="Collapse sidebar"><i data-lucide="panel-left-close"></i><span class="side-text">Collapse</span></button>
@@ -45,6 +62,7 @@
     <div class="sidebar-scrim" data-scrim></div>
 
     <div class="main">
+      <div class="maint-banner hidden" data-admin-maint role="status"><i data-lucide="construction"></i><span><b>Maintenance mode is ON.</b> Only administrators can use the API and dashboard right now.</span><button class="btn btn-sm" data-view="admin">Manage</button></div>
       <header class="topbar">
         <button class="btn btn-ghost btn-icon" data-mobile-menu aria-label="Open navigation"><i data-lucide="menu"></i></button>
         <h1 data-title>Overview</h1>
@@ -172,16 +190,98 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
           </div>
         </section>
 
+        <!-- STATISTICS -->
+        <section class="view" data-view-panel="statistics">
+          <div class="section-title"><div><h2>Statistics</h2><p>Computed live from your request log (api_requests). Auto-refreshes every 30 seconds.</p></div>
+            <select class="input" data-stats-days style="width:auto" aria-label="Range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+          <div class="grid grid-4 stats-mobile-2">
+            <div class="card stat-card hover"><div class="stat-top">Requests <i data-lucide="activity"></i></div><b data-st="total" class="skeleton">000</b><small data-st-sub="total"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Success rate <i data-lucide="circle-check"></i></div><b data-st="success_rate" class="skeleton">000</b><small data-st-sub="success_rate"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Median latency <i data-lucide="timer"></i></div><b data-st="p50_ms" class="skeleton">000</b><small data-st-sub="p50_ms"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">p95 latency <i data-lucide="gauge"></i></div><b data-st="p95_ms" class="skeleton">000</b><small data-st-sub="p95_ms"></small></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="clock"></i> Requests · last 24 hours (your local time)</div></div>
+            <div class="chart-box"><canvas id="stats-hourly" aria-label="Hourly requests chart"></canvas></div>
+          </div>
+          <div class="grid grid-3">
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-pie"></i> By platform</div><div class="chart-box sm"><canvas id="stats-category"></canvas></div><div data-empty-for="stats-category"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="hash"></i> Status codes</div><div class="chart-box sm"><canvas id="stats-status"></canvas></div><div data-empty-for="stats-status"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar-days"></i> By weekday</div><div class="chart-box sm"><canvas id="stats-weekday"></canvas></div><div data-empty-for="stats-weekday"></div></div>
+          </div>
+          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="trophy"></i> Top endpoints</div></div><div data-stats-endpoints></div></div>
+          <div class="grid grid-3">
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Requests per API key</div><div data-stats-keys></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="split"></i> Request source</div><div data-stats-source></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="octagon-alert"></i> Most frequent errors</div><div data-stats-errors></div></div>
+          </div>
+        </section>
+
+        <!-- ADMIN -->
+        <section class="view" data-view-panel="admin">
+          <div class="section-title"><div><h2>Admin Panel</h2><p>Platform-wide controls. Visible only to administrators; every action is verified on the server.</p></div></div>
+          <div class="card maint-card" data-maint-card>
+            <div class="maint-head">
+              <div class="icon-box"><i data-lucide="construction"></i></div>
+              <div style="flex:1;min-width:0">
+                <div class="card-title">Maintenance mode <span class="badge" data-maint-state>—</span></div>
+                <p class="muted" style="font-size:13.5px;margin-top:4px">When enabled, every non-admin request to the API, dashboard and registration returns <code class="inline-code">503 MAINTENANCE_MODE</code>. Administrators keep full access.</p>
+              </div>
+            </div>
+            <div class="field" style="margin-top:14px"><label for="maint-msg">Message shown to users</label>
+              <textarea class="input" id="maint-msg" rows="2" maxlength="300" placeholder="AYAKA API is undergoing scheduled maintenance…"></textarea></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-lg maint-toggle" data-maint-toggle><i data-lucide="power"></i> <span>Enable maintenance</span></button>
+              <button class="btn" data-maint-save><i data-lucide="save"></i> Save message</button>
+              <span class="muted" style="font-size:12.5px" data-maint-meta></span>
+            </div>
+          </div>
+          <div class="grid grid-4 stats-mobile-2" data-admin-stats>
+            <div class="card stat-card"><div class="stat-top">Users <i data-lucide="users"></i></div><b data-a="users" class="skeleton">000</b><small data-a-sub="users"></small></div>
+            <div class="card stat-card"><div class="stat-top">Active API keys <i data-lucide="key-round"></i></div><b data-a="active_api_keys" class="skeleton">000</b><small data-a-sub="active_api_keys"></small></div>
+            <div class="card stat-card"><div class="stat-top">Requests today <i data-lucide="activity"></i></div><b data-a="requests_today" class="skeleton">000</b><small data-a-sub="requests_today"></small></div>
+            <div class="card stat-card"><div class="stat-top">Active endpoints <i data-lucide="waypoints"></i></div><b data-a="active_endpoints" class="skeleton">000</b><small data-a-sub="active_endpoints"></small></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-line"></i> Platform requests · 14 days</div><div class="chart-box"><canvas id="admin-chart"></canvas></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="crown"></i> Most active users · 14 days</div><div data-admin-top></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="users"></i> Users</div><span class="muted" data-admin-count></span></div>
+            <form class="toolbar" data-admin-filter style="margin-bottom:12px">
+              <input class="input grow" type="search" name="search" placeholder="Search name, username or email" aria-label="Search users">
+              <select class="input" name="role" aria-label="Role" style="width:auto"><option value="">All roles</option><option value="admin">Admins</option><option value="user">Users</option></select>
+              <button class="btn" type="submit"><i data-lucide="search"></i> Search</button>
+            </form>
+            <div data-admin-users></div>
+            <div class="pagination" data-admin-pages></div>
+          </div>
+        </section>
+
         <!-- PROFILE -->
         <section class="view" data-view-panel="profile">
           <div class="section-title"><div><h2>Profile</h2><p>Manage your personal information.</p></div></div>
           <div class="grid grid-2">
             <form class="card" id="profile-form" novalidate>
               <div class="card-title" style="margin-bottom:14px"><i data-lucide="user-round"></i> Profile Settings</div>
-              <div class="field"><label for="pf-name">Name</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
+              <div class="avatar-editor">
+                <div class="avatar avatar-xl" data-avatar-preview>?</div>
+                <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <label class="btn btn-sm" for="pf-file"><i data-lucide="image-up"></i> Upload photo</label>
+                    <button type="button" class="btn btn-sm btn-ghost" data-avatar-remove><i data-lucide="trash-2"></i> Remove</button>
+                  </div>
+                  <input id="pf-file" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" data-avatar-file>
+                  <span class="input-hint">PNG, JPEG or WebP. Cropped to a 256×256 square and stored in the database.</span>
+                </div>
+              </div>
+              <div class="field"><label for="pf-name">Display name</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
+              <div class="field"><label for="pf-username">Username</label><input class="input" id="pf-username" name="username" maxlength="40" autocomplete="username" placeholder="e.g. olpi.store"><span class="input-hint">3-40 characters. You can log in with your username or email.</span></div>
               <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" name="email" type="email" maxlength="254" required></div>
-              <div class="field"><label for="pf-avatar">Avatar URL (https)</label><input class="input" id="pf-avatar" name="avatar_url" type="url" placeholder="https://…" maxlength="500"></div>
+              <div class="field"><label for="pf-bio">Bio</label><textarea class="input" id="pf-bio" name="bio" rows="3" maxlength="300" placeholder="A short description about you"></textarea><span class="input-hint" data-bio-count>0 / 300</span></div>
+              <div class="field"><label for="pf-avatar">Or use an image URL (https)</label><input class="input" id="pf-avatar" name="avatar_url" type="url" placeholder="https://…" maxlength="500"></div>
               <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save profile</button>
+              <span class="input-hint" style="display:block;margin-top:10px">Saved permanently to your account — it stays after refresh, logout and on every device.</span>
             </form>
             <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="id-card"></i> Account</div><dl class="kv" data-account></dl></div>
           </div>
@@ -206,12 +306,21 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
               <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save key settings</button>
             </form>
             <form class="card" id="password-form" novalidate>
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="lock-keyhole"></i> Change Password</div>
-              <div class="field"><label for="cp-current">Current password</label><input class="input" id="cp-current" name="current_password" type="password" autocomplete="current-password" required></div>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="lock-keyhole"></i> <span data-pw-title>Change Password</span></div>
+              <p class="muted hidden" style="font-size:13px;margin-bottom:12px" data-pw-note>Your account was created with GitHub. Set a password to also log in with your email or username.</p>
+              <div class="field" data-current-pw><label for="cp-current">Current password</label><input class="input" id="cp-current" name="current_password" type="password" autocomplete="current-password" required></div>
               <div class="field"><label for="cp-new">New password</label><input class="input" id="cp-new" name="new_password" type="password" autocomplete="new-password" required minlength="8"><span class="input-hint">8+ characters, letters and numbers. Other sessions will be signed out.</span></div>
               <div class="field"><label for="cp-confirm">Confirm new password</label><input class="input" id="cp-confirm" name="confirm" type="password" autocomplete="new-password" required></div>
               <button class="btn btn-primary" type="submit"><i data-lucide="key"></i> Update password</button>
             </form>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="link"></i> Connected Accounts</div>
+              <div class="connected-row">
+                <div class="icon-box"><i data-lucide="github"></i></div>
+                <div style="flex:1;min-width:0"><b>GitHub</b><div class="muted" style="font-size:13px" data-gh-status>Checking…</div></div>
+                <div data-gh-action></div>
+              </div>
+            </div>
             <div class="card">
               <div class="card-header"><div class="card-title"><i data-lucide="monitor-smartphone"></i> Session Management</div><button class="btn btn-sm btn-danger" data-logout-all><i data-lucide="log-out"></i> Logout all devices</button></div>
               <div data-sessions></div>
@@ -227,12 +336,35 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
     </div>
 
     <nav class="bottom-nav" aria-label="Mobile navigation">
-      <button data-view="overview"><i data-lucide="house"></i>Home</button>
-      <button data-view="endpoints"><i data-lucide="waypoints"></i>Endpoints</button>
-      <button data-view="api-keys"><i data-lucide="key-round"></i>API Keys</button>
-      <button data-view="logs"><i data-lucide="scroll-text"></i>Logs</button>
-      <button data-view="profile"><i data-lucide="user-round"></i>Profile</button>
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <button data-view="overview"><i data-lucide="house"></i><span>Home</span></button>
+      <button data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoints</span></button>
+      <button data-view="statistics"><i data-lucide="chart-pie"></i><span>Stats</span></button>
+      <button data-view="api-keys"><i data-lucide="key-round"></i><span>Keys</span></button>
+      <button data-view="profile"><i data-lucide="user-round"></i><span>Profile</span></button>
+      <button data-open-sheet aria-haspopup="dialog" aria-expanded="false"><i data-lucide="layout-grid"></i><span>Menu</span></button>
     </nav>
+
+    <div class="sheet-scrim" data-sheet-scrim></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="All menus" data-sheet>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-user" data-sheet-user></div>
+      <div class="sheet-grid">
+        <button class="sheet-item" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+        <button class="sheet-item" data-view="api-keys"><i data-lucide="key-round"></i><span>API Keys</span></button>
+        <button class="sheet-item" data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoints</span></button>
+        <button class="sheet-item" data-view="usage"><i data-lucide="chart-column"></i><span>API Usage</span></button>
+        <button class="sheet-item" data-view="statistics"><i data-lucide="chart-pie"></i><span>Statistics</span></button>
+        <button class="sheet-item" data-view="logs"><i data-lucide="scroll-text"></i><span>Logs</span></button>
+        <button class="sheet-item" data-view="playground"><i data-lucide="terminal-square"></i><span>Playground</span></button>
+        <button class="sheet-item" data-view="docs"><i data-lucide="book-open"></i><span>Docs</span></button>
+        <button class="sheet-item" data-view="database"><i data-lucide="database"></i><span>Database</span></button>
+        <button class="sheet-item" data-view="profile"><i data-lucide="user-round"></i><span>Profile</span></button>
+        <button class="sheet-item" data-view="settings"><i data-lucide="settings"></i><span>Settings</span></button>
+        <button class="sheet-item hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span>Admin</span></button>
+      </div>
+      <button class="btn btn-danger" style="width:100%;margin-top:12px" data-logout><i data-lucide="log-out"></i> Logout</button>
+    </div>
   </div>
 </body>
 </html>

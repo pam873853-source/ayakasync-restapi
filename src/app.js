@@ -17,6 +17,10 @@ import keyRoutes from './routes/keys.js';
 import dashboardRoutes from './routes/dashboard.js';
 import endpointRoutes from './routes/endpoints.js';
 import v1Routes from './routes/v1.js';
+import adminRoutes from './routes/admin.js';
+import { avatar } from './controllers/authController.js';
+import { ensureAdminBootstrapped } from './services/bootstrapService.js';
+import { asyncHandler } from './utils/response.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '../public');
@@ -62,13 +66,21 @@ app.use('/api', cors({
   maxAge: 600
 }));
 
-app.use(express.json({ limit: '20kb' }));
+// Small JSON bodies everywhere, except profile updates which may carry a resized avatar image.
+const smallJson = express.json({ limit: '20kb' });
+const profileJson = express.json({ limit: '450kb' });
+app.use((req, res, next) => (req.path === '/api/auth/profile' ? profileJson : smallJson)(req, res, next));
 app.use(cookieParser());
 app.use('/api', globalLimiter);
 app.use('/api', sameOrigin);
 app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
+// Creates the ADMIN_USERNAME account once per instance (no-op when not configured).
+app.use('/api', (req, res, next) => (req.path === '/v1/health' ? next() : ensureAdminBootstrapped().finally(() => next())));
+
+app.get('/api/avatars/:id', asyncHandler(avatar));
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/keys', keyRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api', endpointRoutes);

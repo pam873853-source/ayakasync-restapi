@@ -13,6 +13,7 @@ export async function overview(req, res) {
     database: { status: db.status, connected: db.connected, latency_ms: db.latency_ms, checked_at: new Date().toISOString() }
   });
 }
+export async function statistics(req, res) { sendSuccess(req, res, await usage.getStatistics(req.user.id, req.query.days)); }
 export async function usageStats(req, res) { sendSuccess(req, res, await usage.getUsage(req.user.id, req.query.days)); }
 export async function logs(req, res) { sendSuccess(req, res, await usage.getLogs(req.user.id, req.query)); }
 export async function logDetail(req, res) { sendSuccess(req, res, { log: await usage.getLogDetail(req.user.id, req.params.id) }); }

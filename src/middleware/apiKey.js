@@ -28,13 +28,13 @@ export async function authenticateApi(req, res, next) {
     if (plain) {
       const { key, error } = await verifyKey(plain);
       if (error) throw new ApiError(error === 'INVALID_API_KEY' ? 401 : 403, error, MESSAGES[error]);
-      req.apiAuth = { source: 'api_key', userId: key.user_id, apiKeyId: key.id };
+      req.apiAuth = { source: 'api_key', userId: key.user_id, apiKeyId: key.id, role: key.role };
       return next();
     }
     if (req.get('x-ayaka-playground') === '1') {
       const user = await loadSession(req);
       if (user) {
-        req.apiAuth = { source: 'playground', userId: user.id, apiKeyId: null };
+        req.apiAuth = { source: 'playground', userId: user.id, apiKeyId: null, role: user.role };
         return next();
       }
     }

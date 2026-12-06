@@ -26,8 +26,14 @@ CREATE TABLE IF NOT EXISTS users (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name            VARCHAR(80)  NOT NULL,
   email           VARCHAR(254) NOT NULL,
-  password_hash   TEXT         NOT NULL,
+  password_hash   TEXT,                       -- NULL for GitHub-only accounts
   avatar_url      TEXT,
+  username        VARCHAR(40),
+  bio             VARCHAR(300),
+  avatar_data     BYTEA,
+  avatar_mime     VARCHAR(30),
+  github_id       BIGINT,
+  github_login    VARCHAR(60),
   role            VARCHAR(20)  NOT NULL DEFAULT 'user',
   email_verified  BOOLEAN      NOT NULL DEFAULT FALSE,
   created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -37,6 +43,29 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT users_role_check CHECK (role IN ('user', 'admin')),
   CONSTRAINT users_name_length CHECK (char_length(name) BETWEEN 2 AND 80)
 );
+
+-- Upgrades for databases created with an earlier version of this schema (idempotent).
+ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username     VARCHAR(40);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS bio          VARCHAR(300);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_data  BYTEA;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_mime  VARCHAR(30);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS github_id    BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS github_login VARCHAR(60);
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_lower_unique ON users (LOWER(username)) WHERE username IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS users_github_id_unique ON users (github_id) WHERE github_id IS NOT NULL;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_username_format') THEN
+    ALTER TABLE users ADD CONSTRAINT users_username_format
+      CHECK (username IS NULL OR username ~ '^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_avatar_size') THEN
+    ALTER TABLE users ADD CONSTRAINT users_avatar_size CHECK (avatar_data IS NULL OR octet_length(avatar_data) <= 307200);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_login_method') THEN
+    ALTER TABLE users ADD CONSTRAINT users_login_method CHECK (password_hash IS NOT NULL OR github_id IS NOT NULL);
+  END IF;
+END $$;
 
 -- ---------------------------------------------------------------------
 --  2. sessions  (only the SHA-256 hash of the session token is stored)
@@ -294,7 +323,9 @@ INSERT INTO system_settings (setting_key, setting_value) VALUES
   ('api_key_system',      'AYAKASYNC'),
   ('api_version',         '1.0.0'),
   ('max_keys_per_user',   '10'),
-  ('rate_limit_per_minute','60')
+  ('rate_limit_per_minute','60'),
+  ('maintenance_mode',    'false'),
+  ('maintenance_message', 'AYAKA API is undergoing scheduled maintenance. Please try again shortly.')
 ON CONFLICT (setting_key) DO NOTHING;
 
 -- ---------------------------------------------------------------------

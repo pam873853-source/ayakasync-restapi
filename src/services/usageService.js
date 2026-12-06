@@ -141,3 +141,52 @@ export async function getPlatformStats() {
       (SELECT COALESCE(ROUND(AVG(response_time)),0) FROM (SELECT response_time FROM api_requests ORDER BY created_at DESC LIMIT 1000) t)::int AS avg_response_time`);
   return r.rows[0];
 }
+
+// Detailed per-user statistics computed from api_requests (no estimates, no sample data).
+export async function getStatistics(userId, days = 30) {
+  const d = Math.min(Math.max(Number(days) || 30, 1), 90);
+  const since = `r.user_id = $1 AND r.created_at > NOW() - ($2::int * INTERVAL '1 day')`;
+  const args = [userId, d];
+  const [totals, byCategory, hourly, statusCodes, topEndpoints, errors, bySource, byKey, weekday] = await Promise.all([
+    query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE r.success)::int AS success, COUNT(*) FILTER (WHERE NOT r.success)::int AS failed,
+                  COALESCE(ROUND(AVG(r.response_time)),0)::int AS avg_ms,
+                  COALESCE(ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY r.response_time)),0)::int AS p50_ms,
+                  COALESCE(ROUND(percentile_cont(0.95) WITHIN GROUP (ORDER BY r.response_time)),0)::int AS p95_ms,
+                  COALESCE(MAX(r.response_time),0)::int AS max_ms,
+                  COUNT(DISTINCT r.endpoint_slug)::int AS endpoints_used,
+                  COUNT(DISTINCT r.api_key_id)::int AS keys_used,
+                  MIN(r.created_at) AS first_request, MAX(r.created_at) AS last_request
+             FROM api_requests r WHERE ${since}`, args),
+    query(`SELECT COALESCE(e.category, 'Other') AS category, COUNT(*)::int AS total, COUNT(*) FILTER (WHERE r.success)::int AS success
+             FROM api_requests r LEFT JOIN endpoints e ON e.id = r.endpoint_id
+            WHERE ${since} GROUP BY 1 ORDER BY total DESC`, args),
+    query(`SELECT g.hour AS hour, COUNT(r.id)::int AS total, COUNT(r.id) FILTER (WHERE r.success)::int AS success,
+                  COUNT(r.id) FILTER (WHERE NOT r.success)::int AS failed
+             FROM generate_series(date_trunc('hour', NOW()) - INTERVAL '23 hours', date_trunc('hour', NOW()), INTERVAL '1 hour') AS g(hour)
+             LEFT JOIN api_requests r ON r.user_id = $1 AND r.created_at >= g.hour AND r.created_at < g.hour + INTERVAL '1 hour'
+            GROUP BY g.hour ORDER BY g.hour`, [userId]),
+    query(`SELECT r.status_code, COUNT(*)::int AS total FROM api_requests r WHERE ${since} GROUP BY 1 ORDER BY 1`, args),
+    query(`SELECT r.endpoint_slug AS slug, MAX(e.name) AS name, MAX(e.category) AS category, COUNT(*)::int AS total,
+                  COUNT(*) FILTER (WHERE r.success)::int AS success,
+                  COALESCE(ROUND(AVG(r.response_time)),0)::int AS avg_ms,
+                  COALESCE(ROUND(percentile_cont(0.95) WITHIN GROUP (ORDER BY r.response_time)),0)::int AS p95_ms,
+                  MAX(r.created_at) AS last_used
+             FROM api_requests r LEFT JOIN endpoints e ON e.id = r.endpoint_id
+            WHERE ${since} AND r.endpoint_slug IS NOT NULL GROUP BY r.endpoint_slug ORDER BY total DESC LIMIT 10`, args),
+    query(`SELECT r.error_code, COUNT(*)::int AS total, MAX(r.created_at) AS last_seen
+             FROM api_requests r WHERE ${since} AND r.error_code IS NOT NULL GROUP BY 1 ORDER BY total DESC LIMIT 8`, args),
+    query(`SELECT r.source, COUNT(*)::int AS total FROM api_requests r WHERE ${since} GROUP BY 1 ORDER BY total DESC`, args),
+    query(`SELECT k.id, k.name, k.key_prefix, k.status, COUNT(r.id)::int AS total, COUNT(r.id) FILTER (WHERE r.success)::int AS success
+             FROM api_requests r JOIN api_keys k ON k.id = r.api_key_id
+            WHERE ${since} GROUP BY k.id ORDER BY total DESC LIMIT 10`, args),
+    query(`SELECT EXTRACT(ISODOW FROM r.created_at)::int AS dow, COUNT(*)::int AS total
+             FROM api_requests r WHERE ${since} GROUP BY 1 ORDER BY 1`, args)
+  ]);
+  const t = totals.rows[0];
+  return {
+    days: d,
+    totals: { ...t, success_rate: t.total ? Math.round((t.success / t.total) * 1000) / 10 : null },
+    by_category: byCategory.rows, hourly: hourly.rows, status_codes: statusCodes.rows, top_endpoints: topEndpoints.rows,
+    errors: errors.rows, by_source: bySource.rows, by_key: byKey.rows, by_weekday: weekday.rows
+  };
+}

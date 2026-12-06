@@ -57,3 +57,40 @@ export function validateHttpsUrlOptional(v, field = 'url') {
 export function isValidTimezone(tz) {
   try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
 }
+
+// Username: 3-40 chars, letters/numbers/space/_ . -  (must start and end with a letter or number).
+export const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/;
+
+export function validateUsername(username, { optional = false } = {}) {
+  if (username === null || username === undefined || String(username).trim() === '') {
+    if (optional) return null;
+    throw new ApiError(400, 'INVALID_USERNAME', 'Username is required');
+  }
+  const u = String(username).trim().replace(/\s+/g, ' ');
+  if (!USERNAME_RE.test(u)) {
+    throw new ApiError(400, 'INVALID_USERNAME', 'Username must be 3-40 characters: letters, numbers, spaces, "_", "." or "-", starting and ending with a letter or number');
+  }
+  return u;
+}
+
+export function validateBio(bio) {
+  if (bio === null || bio === undefined) return null;
+  const b = String(bio).trim();
+  if (b.length > 300) throw new ApiError(400, 'INVALID_BIO', 'Bio must be at most 300 characters');
+  return b || null;
+}
+
+const AVATAR_MAX_BYTES = 300 * 1024;
+// Accepts "data:image/(png|jpeg|webp);base64,..." and verifies the real file signature.
+export function parseAvatarDataUrl(v) {
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
+  if (!m) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar must be a PNG, JPEG or WebP image');
+  const buf = Buffer.from(m[2], 'base64');
+  if (!buf.length || buf.length > AVATAR_MAX_BYTES) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar image must be smaller than 300 KB');
+  const isPng = buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isWebp = buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
+  const mime = isPng ? 'image/png' : isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : null;
+  if (!mime) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar file content is not a valid PNG, JPEG or WebP image');
+  return { buffer: buf, mime };
+}

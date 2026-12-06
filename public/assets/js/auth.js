@@ -46,18 +46,53 @@ function safeNext() {
   return n && n.startsWith('/') && !n.startsWith('//') ? n : '/dashboard.html';
 }
 
+const OAUTH_ERRORS = {
+  GITHUB_NOT_CONFIGURED: 'GitHub login is not configured on this server yet.',
+  GITHUB_STATE_INVALID: 'The GitHub login session expired or was invalid. Please try again.',
+  GITHUB_ACCESS_DENIED: 'GitHub authorization was cancelled.',
+  GITHUB_EMAIL_EXISTS: 'An account with your GitHub email already exists. Log in with your password, then connect GitHub in Settings.',
+  GITHUB_EMAIL_REQUIRED: 'Your GitHub account has no verified email address.',
+  GITHUB_IN_USE: 'This GitHub account is already connected to another AYAKA account.',
+  GITHUB_UNAVAILABLE: 'GitHub could not be reached. Please try again.',
+  MAINTENANCE_MODE: 'AYAKA API is under maintenance. Only administrators can log in right now.'
+};
+
+// GitHub button state + errors returned by the OAuth callback (?error=CODE).
+async function initGithub() {
+  const btn = $('[data-github-btn]');
+  const code = new URLSearchParams(location.search).get('error');
+  const box = $('[data-oauth-error]');
+  if (code && box) { box.textContent = OAUTH_ERRORS[code] || 'GitHub sign-in could not be completed. Please try again.'; box.classList.remove('hidden'); }
+  if (!btn) return;
+  const next = new URLSearchParams(location.search).get('next');
+  if (next) btn.href = `/api/auth/github?next=${encodeURIComponent(safeNext())}`;
+  const r = await api('/api/auth/providers');
+  if (r.ok && !r.data.data.github.configured) {
+    btn.classList.add('disabled'); btn.setAttribute('aria-disabled', 'true');
+    btn.addEventListener('click', (e) => { e.preventDefault(); toast(OAUTH_ERRORS.GITHUB_NOT_CONFIGURED, 'error'); });
+    $('[data-github-hint]')?.classList.remove('hidden');
+  }
+  if (r.ok && r.data.data.maintenance.enabled) {
+    const m = document.createElement('div');
+    m.className = 'notice'; m.style.marginBottom = '14px';
+    m.textContent = `Maintenance mode: ${r.data.data.maintenance.message}`;
+    btn.parentElement.insertBefore(m, btn);
+  }
+}
+
 function initLogin() {
   redirectIfLoggedIn();
   const form = $('#login-form');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = form.email.value.trim(); const password = form.password.value;
-    markInvalid(form.email, !EMAIL_RE.test(email)); markInvalid(form.password, !password);
-    if (!EMAIL_RE.test(email) || !password) return formError(form, 'Please enter a valid email and your password.');
+    const login = form.login.value.trim(); const password = form.password.value;
+    markInvalid(form.login, !login); markInvalid(form.password, !password);
+    if (!login || !password) return formError(form, 'Please enter your email or username and your password.');
+    if (login.includes('@') && !EMAIL_RE.test(login)) { markInvalid(form.login, true); return formError(form, 'That email address does not look valid.'); }
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
     setLoading(btn, true, 'Logging in…');
-    const r = await api('/api/auth/login', { method: 'POST', body: { email, password } });
+    const r = await api('/api/auth/login', { method: 'POST', body: { login, password } });
     setLoading(btn, false);
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
     toast(`Welcome back, ${r.data.data.user.name}`);
@@ -71,8 +106,11 @@ function initRegister() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = form.name.value.trim(); const email = form.email.value.trim();
+    const username = form.username.value.trim();
     const password = form.password.value; const confirm = form.confirm.value;
     const errors = [];
+    const badUser = username && !/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/.test(username);
+    markInvalid(form.username, badUser); if (badUser) errors.push('Username must be 3-40 letters, numbers, spaces, "_", "." or "-".');
     markInvalid(form.name, name.length < 2); if (name.length < 2) errors.push('Name must be at least 2 characters.');
     markInvalid(form.email, !EMAIL_RE.test(email)); if (!EMAIL_RE.test(email)) errors.push('Enter a valid email address.');
     markInvalid(form.password, !validPassword(password)); if (!validPassword(password)) errors.push('Password needs 8+ characters with letters and numbers.');
@@ -81,7 +119,7 @@ function initRegister() {
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
     setLoading(btn, true, 'Creating account…');
-    const r = await api('/api/auth/register', { method: 'POST', body: { name, email, password } });
+    const r = await api('/api/auth/register', { method: 'POST', body: { name, email, password, username: username || undefined } });
     setLoading(btn, false);
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
     toast('Account created');
@@ -132,5 +170,6 @@ function initReset() {
 
 document.addEventListener('DOMContentLoaded', () => {
   bindPasswordUi();
+  if (page === 'login' || page === 'register') initGithub();
   ({ login: initLogin, register: initRegister, forgot: initForgot, reset: initReset })[page]?.();
 });

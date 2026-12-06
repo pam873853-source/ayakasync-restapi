@@ -221,27 +221,181 @@ function setCounter(el, target, animate) {
 export function counter(el, value, animate = true) { el.dataset.counter = value; setCounter(el, value, animate); }
 
 /* ------------------------------------------------------------------ */
-/*  Public navbar                                                      */
+/*  Current user (one /api/auth/me call per page load)                 */
 /* ------------------------------------------------------------------ */
+let mePromise = null;
+export function getMe(force = false) {
+  if (!mePromise || force) mePromise = api('/api/auth/me');
+  return mePromise;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Browser keychain: AYAKASYNC keys remembered in THIS browser only.  */
+/*  The server never stores the plaintext key (only its SHA-256 hash), */
+/*  so the browser is the only place a full key can be reused from.   */
+/* ------------------------------------------------------------------ */
+const KC_STORE = 'ayaka-keychain';
+const KEY_RE = /^ac_live_[A-Za-z0-9]{32}$/;
+export const isApiKey = (v) => KEY_RE.test(String(v || '').trim());
+function kcRead() {
+  try {
+    const list = JSON.parse(localStorage.getItem(KC_STORE) || '[]');
+    return Array.isArray(list) ? list.filter((e) => e && isApiKey(e.key)) : [];
+  } catch { return []; }
+}
+function kcWrite(list) {
+  try { localStorage.setItem(KC_STORE, JSON.stringify(list)); } catch { /* storage disabled */ }
+  window.dispatchEvent(new CustomEvent('ayaka:keychain'));
+}
+export const keychain = {
+  all: () => kcRead(),
+  // keys belonging to this user + manually pasted keys (unknown owner)
+  forUser: (userId) => kcRead().filter((e) => !userId || !e.user_id || e.user_id === userId),
+  get: (id) => kcRead().find((e) => e.id === id) || null,
+  save(entry) {
+    const key = String(entry.key || '').trim();
+    if (!isApiKey(key)) return null;
+    const item = { id: entry.id || `local-${key.slice(8, 16)}`, name: String(entry.name || 'Pasted key').slice(0, 60), key, prefix: key.slice(0, 12), user_id: entry.user_id || null, saved_at: new Date().toISOString() };
+    const list = kcRead().filter((e) => e.id !== item.id && e.key !== key);
+    list.unshift(item);
+    kcWrite(list.slice(0, 25));
+    return item;
+  },
+  rename(id, name) { const list = kcRead(); const e = list.find((x) => x.id === id); if (e) { e.name = name; kcWrite(list); } },
+  remove(id) { kcWrite(kcRead().filter((e) => e.id !== id)); },
+  // drop keys of this user that were deleted / revoked on the server
+  prune(userId, usableIds) {
+    const keep = new Set(usableIds);
+    const list = kcRead();
+    const next = list.filter((e) => e.user_id !== userId || keep.has(e.id));
+    if (next.length !== list.length) kcWrite(next);
+  }
+};
+// one-time migration from the old per-tab storage
+try {
+  const old = sessionStorage.getItem('ayaka-playground-key');
+  if (old && isApiKey(old)) { keychain.save({ key: old, name: 'Playground key' }); sessionStorage.removeItem('ayaka-playground-key'); }
+} catch { /* ignore */ }
+export const maskKey = (k) => (k ? `${k.slice(0, 12)}${'•'.repeat(Math.max(0, k.length - 16))}${k.slice(-4)}` : '');
+
+/* ------------------------------------------------------------------ */
+/*  Micro-interactions: press ripple + cursor spotlight                */
+/* ------------------------------------------------------------------ */
+const PRESSABLE = '.side-link, .bottom-nav button, .pub-bottom-nav a, .btn, .tab, .chip, .nav-links a, .mobile-menu a, .sheet-item, .ep-item, .cat-card';
+export function initMicroInteractions() {
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest(PRESSABLE);
+    if (!el || el.disabled || e.button > 0) return;
+    el.classList.add('is-pressed');
+    const release = () => { el.classList.remove('is-pressed'); window.removeEventListener('pointerup', release); window.removeEventListener('pointercancel', release); };
+    window.addEventListener('pointerup', release); window.addEventListener('pointercancel', release);
+    if (reducedMotion()) return;
+    const rect = el.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 2.2;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.classList.add('has-ripple');
+    el.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    setTimeout(() => ripple.remove(), 900);
+  }, { passive: true });
+  // spotlight that follows the cursor on navigation items (fine pointers only)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target.closest('.side-link, .nav-links a, .btn, .card.hover');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
+  }
+}
+
+// Moves a sliding indicator to the active item of a nav container.
+export function moveIndicator(container, activeEl) {
+  const ind = container?.querySelector(':scope > .nav-indicator');
+  if (!ind) return;
+  if (!activeEl || activeEl.offsetParent === null) { ind.style.opacity = '0'; return; }
+  const c = container.getBoundingClientRect(); const a = activeEl.getBoundingClientRect();
+  ind.style.opacity = '1';
+  if (container.dataset.indicator === 'vertical') {
+    ind.style.transform = `translateY(${a.top - c.top + container.scrollTop}px)`;
+    ind.style.height = `${a.height}px`;
+  } else {
+    ind.style.transform = `translateX(${a.left - c.left}px)`;
+    ind.style.width = `${a.width}px`;
+  }
+}
+export function popIcon(el) {
+  const i = el?.querySelector('svg, i');
+  if (!i || reducedMotion()) return;
+  i.classList.remove('icon-pop'); void i.getBoundingClientRect(); i.classList.add('icon-pop');
+}
+
+/* ------------------------------------------------------------------ */
+/*  Public navbar + mobile bottom bar                                  */
+/* ------------------------------------------------------------------ */
+function publicBottomNav(loggedIn) {
+  const page = document.body.dataset.page;
+  if (!['home', 'endpoints', 'docs', 'documentation'].includes(page)) return;
+  const items = [
+    { href: '/', icon: 'house', label: 'Home', active: page === 'home' },
+    { href: '/endpoints.html', icon: 'waypoints', label: 'Endpoints', active: page === 'endpoints' },
+    { href: '/documentation.html', icon: 'book-open', label: 'Docs', active: page === 'docs' || page === 'documentation' },
+    loggedIn
+      ? { href: '/dashboard.html#statistics', icon: 'chart-pie', label: 'Stats' }
+      : { href: '/register.html', icon: 'user-plus', label: 'Sign up' },
+    loggedIn
+      ? { href: '/dashboard.html', icon: 'layout-dashboard', label: 'Dashboard' }
+      : { href: '/login.html', icon: 'log-in', label: 'Login' }
+  ];
+  let nav = document.querySelector('.pub-bottom-nav');
+  if (!nav) { nav = document.createElement('nav'); nav.className = 'pub-bottom-nav'; nav.setAttribute('aria-label', 'Mobile navigation'); document.body.appendChild(nav); }
+  nav.innerHTML = `<span class="nav-indicator" aria-hidden="true"></span>${items.map((i) => `<a href="${i.href}" class="${i.active ? 'active' : ''}" ${i.active ? 'aria-current="page"' : ''}>${icon(i.icon)}<span>${i.label}</span></a>`).join('')}`;
+  icons(nav);
+  document.body.classList.add('has-pub-bottom-nav');
+  const place = () => moveIndicator(nav, nav.querySelector('a.active'));
+  requestAnimationFrame(place);
+  window.addEventListener('resize', place, { passive: true });
+  nav.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { nav.querySelectorAll('a').forEach((x) => x.classList.toggle('active', x === a)); moveIndicator(nav, a); popIcon(a); } });
+}
+
+function maintenanceBanner(m) {
+  if (!m?.enabled || document.querySelector('.maint-banner')) return;
+  const b = document.createElement('div');
+  b.className = 'maint-banner'; b.setAttribute('role', 'status');
+  b.innerHTML = `${icon('construction')}<span><b>Maintenance mode</b> — ${escapeHtml(m.message || 'AYAKA API is temporarily unavailable.')}</span>`;
+  document.body.prepend(b);
+  icons(b);
+}
+
 export function initNav() {
   const nav = document.querySelector('.nav');
-  if (!nav) return;
-  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  const toggle = nav.querySelector('.nav-toggle');
-  const menu = nav.querySelector('.mobile-menu');
-  toggle?.addEventListener('click', () => {
-    menu.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', menu.classList.contains('open'));
-  });
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')));
+  const isPublic = Boolean(nav);
+  if (nav) {
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const toggle = nav.querySelector('.nav-toggle');
+    const menu = nav.querySelector('.mobile-menu');
+    toggle?.addEventListener('click', () => {
+      menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', menu.classList.contains('open'));
+    });
+    menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')));
+  }
+  if (!isPublic) return;
   // swap Login/Get Started for Dashboard when a valid session exists (verified server-side)
-  api('/api/auth/me').then((r) => {
-    if (!r.ok) return;
-    nav.querySelectorAll('[data-auth="guest"]').forEach((el) => el.classList.add('hidden'));
-    nav.querySelectorAll('[data-auth="user"]').forEach((el) => el.classList.remove('hidden'));
+  getMe().then((r) => {
+    if (r.ok) {
+      nav.querySelectorAll('[data-auth="guest"]').forEach((el) => el.classList.add('hidden'));
+      nav.querySelectorAll('[data-auth="user"]').forEach((el) => el.classList.remove('hidden'));
+    }
+    publicBottomNav(r.ok);
   });
+  getMeta().then((m) => maintenanceBanner(m.maintenance)).catch(() => {});
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,6 +467,7 @@ async function initHome() {
 /* ------------------------------------------------------------------ */
 document.addEventListener('DOMContentLoaded', () => {
   icons();
+  initMicroInteractions();
   initNav();
   initReveal();
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });

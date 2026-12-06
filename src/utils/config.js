@@ -24,6 +24,16 @@ export const config = {
   maxKeysPerUser: Number(env.MAX_KEYS_PER_USER) || 10,
   providerTimeoutMs: Number(env.PROVIDER_TIMEOUT_MS) || 15000,
   maxResponseBytes: Number(env.PROVIDER_MAX_BYTES) || 5 * 1024 * 1024,
+  admin: {
+    username: (env.ADMIN_USERNAME || '').trim(),
+    password: env.ADMIN_PASSWORD || '',
+    email: (env.ADMIN_EMAIL || '').trim().toLowerCase()
+  },
+  github: {
+    clientId: env.GITHUB_CLIENT_ID || '',
+    clientSecret: env.GITHUB_CLIENT_SECRET || '',
+    callbackUrl: env.GITHUB_CALLBACK_URL || ''
+  },
   smtp: {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT) || 587,

@@ -30,11 +30,15 @@
         <a href="/" class="logo" style="margin-bottom:28px;display:inline-flex"><span class="logo-mark">A</span>AYAKA API</a>
         <h1>Log in</h1>
         <p class="sub">Access your dashboard and AYAKASYNC keys.</p>
+        <div class="notice hidden" data-oauth-error role="alert"></div>
+        <a class="btn btn-lg btn-github" style="width:100%" href="/api/auth/github" data-github-btn><i data-lucide="github"></i> Continue with GitHub</a>
+        <p class="input-hint hidden" data-github-hint style="text-align:center;margin-top:8px">GitHub login is not configured on this server yet.</p>
+        <div class="or-divider"><span>or</span></div>
         <form id="login-form" novalidate>
-        <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+        <div class="field"><label for="login">Email or username</label><input class="input" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254"></div>
         <div class="field">
           <label for="password">Password</label>
-          <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+          <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
           <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px"><a href="/forgot-password.html" class="muted" style="font-size:13px">Forgot password?</a></div>

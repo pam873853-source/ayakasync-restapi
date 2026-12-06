@@ -1,7 +1,13 @@
 import * as auth from '../services/authService.js';
 import { SESSION_COOKIE, cookieOptions, deleteSessionByToken, listSessions, deleteSession, deleteAllSessions } from '../services/sessionService.js';
 import { sendSuccess, ApiError } from '../utils/response.js';
-import { requireUuid } from '../utils/validators.js';
+import { requireUuid, isUuid } from '../utils/validators.js';
+import { getMaintenance } from '../services/maintenanceService.js';
+import { loadSession } from '../middleware/auth.js';
+import config from '../utils/config.js';
+import {
+  OAUTH_COOKIE, isGithubConfigured, githubCallbackUrl, createOAuthState, readOAuthState, authorizeUrl, fetchGithubProfile, completeGithubAuth, unlinkGithub
+} from '../services/githubService.js';
 
 const setCookie = (res, session) => res.cookie(SESSION_COOKIE, session.token, cookieOptions());
 const clearCookie = (res) => res.clearCookie(SESSION_COOKIE, { ...cookieOptions(), maxAge: undefined });
@@ -14,6 +20,12 @@ export async function register(req, res) {
 
 export async function login(req, res) {
   const { user, session } = await auth.login(req.body || {}, req);
+  const m = await getMaintenance();
+  if (m.enabled && user.role !== 'admin') {
+    // Credentials were valid, but only administrators may sign in during maintenance.
+    await deleteSession(user.id, session.id).catch(() => {});
+    throw new ApiError(503, 'MAINTENANCE_MODE', m.message);
+  }
   setCookie(res, session);
   sendSuccess(req, res, { user });
 }
@@ -31,7 +43,70 @@ export async function logoutAll(req, res) {
 }
 
 export async function me(req, res) {
-  sendSuccess(req, res, { user: req.user, session_id: req.sessionId });
+  const m = await getMaintenance();
+  sendSuccess(req, res, {
+    user: req.user, session_id: req.sessionId,
+    maintenance: { enabled: m.enabled, message: m.message, updated_at: m.updated_at },
+    providers: { github: isGithubConfigured() }
+  });
+}
+
+export async function providers(req, res) {
+  const m = await getMaintenance();
+  sendSuccess(req, res, {
+    github: { configured: isGithubConfigured(), callback_url: githubCallbackUrl() },
+    maintenance: { enabled: m.enabled, message: m.message }
+  });
+}
+
+export async function avatar(req, res) {
+  if (!isUuid(req.params.id)) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar not found');
+  const a = await auth.getAvatar(req.params.id);
+  if (!a) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar not found');
+  res.setHeader('Content-Type', a.avatar_mime);
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); // URL contains a version token
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+  res.end(a.avatar_data);
+}
+
+// ---------- GitHub OAuth ----------
+const oauthCookieOpts = () => ({ httpOnly: true, secure: config.isProduction, sameSite: 'lax', path: '/api/auth/github', maxAge: 10 * 60 * 1000 });
+const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.includes('\\') && n.length < 200 ? n : '/dashboard.html');
+
+export async function githubStart(req, res) {
+  const mode = req.query.mode === 'link' ? 'link' : 'login';
+  if (!isGithubConfigured()) {
+    return res.redirect(302, mode === 'link' ? '/dashboard.html?github_error=GITHUB_NOT_CONFIGURED#settings' : '/login.html?error=GITHUB_NOT_CONFIGURED');
+  }
+  if (mode === 'link' && !(await loadSession(req))) return res.redirect(302, '/login.html?next=%2Fdashboard.html%23settings');
+  const { state, cookie } = createOAuthState({ mode, next: safeNext(req.query.next) });
+  res.cookie(OAUTH_COOKIE, cookie, oauthCookieOpts());
+  res.redirect(302, authorizeUrl(state));
+}
+
+export async function githubCallback(req, res) {
+  const raw = req.cookies?.[OAUTH_COOKIE];
+  res.clearCookie(OAUTH_COOKIE, { ...oauthCookieOpts(), maxAge: undefined });
+  const st = readOAuthState(raw, typeof req.query.state === 'string' ? req.query.state : '');
+  const fail = (code, mode) => res.redirect(302, mode === 'link' ? `/dashboard.html?github_error=${encodeURIComponent(code)}#settings` : `/login.html?error=${encodeURIComponent(code)}`);
+  if (!st) return fail('GITHUB_STATE_INVALID');
+  if (req.query.error) return fail(req.query.error === 'access_denied' ? 'GITHUB_ACCESS_DENIED' : 'GITHUB_AUTH_FAILED', st.mode);
+  try {
+    const gh = await fetchGithubProfile(req.query.code);
+    const currentUser = st.mode === 'link' ? await loadSession(req) : null;
+    const result = await completeGithubAuth(gh, { mode: st.mode, currentUser, maintenance: await getMaintenance() }, req);
+    if (result.linked) return res.redirect(302, '/dashboard.html?github=connected#settings');
+    setCookie(res, result.session);
+    return res.redirect(302, result.created ? '/dashboard.html?welcome=github#api-keys' : st.next);
+  } catch (err) {
+    if (!(err instanceof ApiError)) console.error(`[github] ${req.id} callback error:`, err?.message || err);
+    return fail(err instanceof ApiError ? err.code : 'GITHUB_AUTH_FAILED', st.mode);
+  }
+}
+
+export async function githubUnlink(req, res) {
+  sendSuccess(req, res, { user: await unlinkGithub(req.user.id) });
 }
 
 export async function updateProfile(req, res) {
@@ -69,7 +144,7 @@ export async function revokeSession(req, res) {
 }
 
 export async function deleteAccount(req, res) {
-  await auth.deleteAccount(req.user.id, req.body?.password);
+  await auth.deleteAccount(req.user.id, req.body || {});
   clearCookie(res);
   sendSuccess(req, res, { deleted: true });
 }

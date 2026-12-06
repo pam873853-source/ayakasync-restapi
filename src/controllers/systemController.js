@@ -3,13 +3,18 @@ import { getPlatformStats } from '../services/usageService.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { getBaseUrl, getEnvironmentName } from '../utils/baseUrl.js';
 import config from '../utils/config.js';
+import { getMaintenance } from '../services/maintenanceService.js';
+import { isGithubConfigured } from '../services/githubService.js';
 
 export function health(req, res) {
   res.json({ success: true, message: 'AYAKA API is online', service: config.serviceName, version: config.version, environment: getEnvironmentName() });
 }
 
-export function meta(req, res) {
+export async function meta(req, res) {
+  const m = await getMaintenance().catch(() => ({ enabled: false, message: null }));
   sendSuccess(req, res, {
+    maintenance: { enabled: m.enabled, message: m.enabled ? m.message : null },
+    github_login: isGithubConfigured(),
     service: config.serviceName, key_system: config.keySystem, version: config.version, environment: getEnvironmentName(),
     base_url: getBaseUrl(), api_base: `${getBaseUrl()}/api/v1`, rate_limit_per_minute: config.rateLimitPerMinute, max_keys_per_user: config.maxKeysPerUser,
     auth_headers: ['Authorization: Bearer YOUR_API_KEY', 'X-API-Key: YOUR_API_KEY']

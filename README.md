@@ -102,10 +102,54 @@ npm test                    # atau: BASE_URL=https://domain-anda.vercel.app npm 
 | `INSTAGRAM_PROVIDER_URL` + `INSTAGRAM_PROVIDER_KEY` | Opsional | Provider download Instagram |
 | `META_OEMBED_ACCESS_TOKEN` | Opsional | Token Meta `APP_ID\|CLIENT_TOKEN` → `/facebook/info` |
 | `SMTP_*` | Disarankan | Pengiriman email reset password |
+| `ADMIN_USERNAME` + `ADMIN_PASSWORD` | Disarankan | Akun admin dibuat/diperbarui otomatis saat server start (mis. `OLPI STORE`). Password disimpan sebagai hash bcrypt, tidak pernah plaintext |
+| `ADMIN_EMAIL` | Opsional | Email akun admin (default `<username>@admin.ayaka-api.local`) |
+| `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` | Opsional | Mengaktifkan "Continue with GitHub" |
+| `GITHUB_CALLBACK_URL` | Opsional | Default `<APP_URL>/api/auth/github/callback` |
 
 4. Deploy, lalu cek `https://domain-anda/api/v1/health`.
 
 Base URL ditentukan otomatis: `APP_URL` → `VERCEL_URL` → `http://localhost:PORT`. Tidak ada domain yang di-hardcode.
+
+---
+
+## Admin, maintenance & login GitHub
+
+### Akun admin
+Isi `ADMIN_USERNAME` dan `ADMIN_PASSWORD` di Vercel. Saat request pertama, server membuat (atau memperbarui) akun admin tersebut di database — password di-hash bcrypt. Login di `/login.html` memakai **username atau email**. Menu **Admin Panel** di sidebar hanya muncul untuk role `admin`, dan setiap endpoint `/api/admin/*` diverifikasi di server (`403 ADMIN_ONLY` untuk user biasa).
+
+### Mode maintenance
+Di Admin Panel tekan **Enable maintenance**. Selama aktif:
+- Semua request `/api/v1/*` dari user non-admin → `503 MAINTENANCE_MODE` (kecuali `/api/v1/health`).
+- Dashboard user non-admin menampilkan layar maintenance; login & registrasi user biasa ditolak.
+- Admin tetap punya akses penuh. Status disimpan di tabel `system_settings`, jadi berlaku di semua instance serverless.
+
+### Login dengan GitHub
+1. Buka GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Homepage URL: `https://domain-anda.vercel.app`, Authorization callback URL: `https://domain-anda.vercel.app/api/auth/github/callback`.
+3. Salin Client ID & buat Client Secret → isi `GITHUB_CLIENT_ID` dan `GITHUB_CLIENT_SECRET` di Vercel, lalu redeploy.
+4. Akun yang sudah ada bisa menghubungkan GitHub dari **Settings → Connected accounts**. Akun GitHub baru otomatis dibuat. Email yang sudah terdaftar tidak di-link otomatis (harus login lalu hubungkan manual) untuk mencegah pengambilalihan akun.
+
+Tanpa variabel tersebut tombol GitHub tampil nonaktif dengan keterangan "not configured" — tidak ada login palsu.
+
+### Profil permanen
+Nama, username, bio, dan foto profil disimpan di PostgreSQL (foto ≤ 300 KB, divalidasi magic-byte, disajikan dari `/api/avatars/:id`). Refresh atau login dari perangkat lain tetap menampilkan profil yang sama.
+
+### Statistik
+Menu **Statistics** menghitung langsung dari tabel `api_requests`: total, success rate, median/p95 latency, grafik 24 jam, per platform, status code, dan hari. Tidak ada angka buatan.
+
+### API key di Playground & cURL
+API key tetap hanya ditampilkan sekali dan server hanya menyimpan hash SHA-256. Agar bisa dipakai lagi di Playground, key bisa diingat **di browser Anda sendiri** (localStorage). Contoh cURL yang dihasilkan memakai base URL endpoint, URL TikTok yang diisi, dan key Anda di header:
+
+```bash
+curl -X GET "https://domain-anda.vercel.app/api/v1/tiktok/mp3?url=https%3A%2F%2Fvt.tiktok.com%2FZSsvQRF7d%2F" \
+  -H "Authorization: Bearer ac_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+```
+
+Key sengaja diletakkan di header, bukan di URL, supaya tidak tercatat di log server/proxy.
+
+### Update database
+Setelah update ini, jalankan ulang `database/schema.sql` di Neon SQL Editor (aman, idempotent) untuk menambah kolom `username`, `bio`, `avatar_data`, `github_id`, dll.
 
 ---
 

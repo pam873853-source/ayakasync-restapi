@@ -1,13 +1,14 @@
 // Session authentication middleware (server-side validated on every request).
 import { findSession, SESSION_COOKIE } from '../services/sessionService.js';
 import { ApiError } from '../utils/response.js';
+import { publicUser } from '../services/authService.js';
 
 export async function loadSession(req) {
   const token = req.cookies?.[SESSION_COOKIE];
   if (!token) return null;
   const s = await findSession(token);
   if (!s) return null;
-  req.user = { id: s.id, name: s.name, email: s.email, avatar_url: s.avatar_url, role: s.role, email_verified: s.email_verified, created_at: s.created_at };
+  req.user = publicUser(s);
   req.sessionId = s.session_id;
   req.sessionToken = token;
   return req.user;
@@ -17,6 +18,15 @@ export async function requireAuth(req, res, next) {
   try {
     const user = await loadSession(req);
     if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Please log in to continue');
+    next();
+  } catch (err) { next(err); }
+}
+
+export async function requireAdmin(req, res, next) {
+  try {
+    const user = req.user || await loadSession(req);
+    if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Please log in to continue');
+    if (user.role !== 'admin') throw new ApiError(403, 'ADMIN_ONLY', 'This area is only available to administrators');
     next();
   } catch (err) { next(err); }
 }

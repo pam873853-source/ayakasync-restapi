@@ -1,5 +1,7 @@
 // AYAKA API — endpoint catalogue, per-endpoint playground, code generator and documentation.
-import { api, errMsg, getMeta, escapeHtml, highlightJson, icons, icon, toast, copyText, setLoading, initReveal, fmtNum } from './app.js';
+import {
+  api, errMsg, getMeta, getMe, escapeHtml, highlightJson, icons, icon, toast, copyText, setLoading, initReveal, fmtNum, keychain, isApiKey, maskKey
+} from './app.js';
 
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */
@@ -103,14 +105,10 @@ function mediaHtml(items) {
 /* ------------------------------------------------------------------ */
 /*  Playground — one independent instance per endpoint                 */
 /* ------------------------------------------------------------------ */
-const KEY_STORE = 'ayaka-playground-key';
-export const getStoredKey = () => { try { return sessionStorage.getItem(KEY_STORE) || ''; } catch { return ''; } };
-export const setStoredKey = (k) => { try { k ? sessionStorage.setItem(KEY_STORE, k) : sessionStorage.removeItem(KEY_STORE); } catch { /* ignore */ } };
-
-export async function mountPlayground(container, ep, { loggedIn = false, compact = false } = {}) {
+export async function mountPlayground(container, ep, { loggedIn = false, userId = null, compact = false } = {}) {
   const meta = await getMeta();
   const uid = ep.slug;
-  const state = { lang: 'curl', panel: 'response', reveal: false, lastResult: null };
+  const state = { lang: 'curl', panel: 'response', mask: false, lastResult: null };
 
   container.innerHTML = `
     <div class="grid" style="gap:16px">
@@ -135,13 +133,11 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
           <span class="input-error" data-url-error></span>
         </div>
         <div class="field">
-          <label for="pg-key-${uid}">Authentication</label>
-          <div class="input-group">
-            <select class="input" data-auth-mode style="max-width:220px">
-              ${loggedIn ? '<option value="session">Dashboard session</option>' : ''}
-              <option value="key">AYAKASYNC API key</option>
-            </select>
-            <input class="input mono" id="pg-key-${uid}" data-key-input type="password" autocomplete="off" spellcheck="false" placeholder="ac_live_…">
+          <label for="pg-auth-${uid}">Authentication</label>
+          <select class="input" id="pg-auth-${uid}" data-auth-mode></select>
+          <div class="input-group hidden" data-paste-row style="margin-top:8px">
+            <input class="input mono" id="pg-key-${uid}" data-key-input type="password" autocomplete="off" spellcheck="false" placeholder="ac_live_…" aria-label="AYAKASYNC API key">
+            <button type="button" class="btn" data-save-key title="Remember this key in this browser">${icon('bookmark-plus')} Save</button>
           </div>
           <span class="input-hint" data-auth-hint></span>
         </div>
@@ -169,7 +165,7 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
           <div class="tabs" data-lang-tabs>${LANGS.map((l) => `<button type="button" class="tab ${l.id === 'curl' ? 'active' : ''}" data-lang="${l.id}">${l.label}</button>`).join('')}</div>
           <div data-code></div>
         </div>
-        <label class="checkbox" style="margin-top:12px;font-size:13px"><input type="checkbox" data-reveal-key> Show API key in generated code</label>
+        <label class="checkbox" style="margin-top:12px;font-size:13px"><input type="checkbox" data-mask-key> Mask API key in generated code (for screenshots)</label>
       </div>
     </div>`;
   icons(container);
@@ -178,22 +174,68 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
   const urlInput = $(`#pg-url-${CSS.escape(uid)}`);
   const keyInput = $('[data-key-input]');
   const modeSel = $('[data-auth-mode]');
-  keyInput.value = getStoredKey();
+  const AUTH_PREF = 'ayaka-pg-auth';
+
+  // Options: dashboard session, every key remembered in this browser, or paste a key.
+  function buildAuthOptions() {
+    const keys = keychain.forUser(userId);
+    let pref = ''; try { pref = localStorage.getItem(AUTH_PREF) || ''; } catch { /* ignore */ }
+    const opts = [];
+    if (loggedIn) opts.push({ v: 'session', t: 'Dashboard session (no key needed)' });
+    keys.forEach((k) => opts.push({ v: `kc:${k.id}`, t: `API key · ${k.name} (${k.prefix}…)` }));
+    opts.push({ v: 'paste', t: 'Paste an AYAKASYNC API key…' });
+    const values = opts.map((o) => o.v);
+    const current = modeSel.value && values.includes(modeSel.value) ? modeSel.value : null;
+    const chosen = current || (values.includes(pref) ? pref : (keys[0] ? `kc:${keys[0].id}` : values[0]));
+    modeSel.innerHTML = opts.map((o) => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
+    modeSel.value = chosen;
+  }
+
+  // The key that will be used for the request and shown in generated code.
+  const activeKey = () => {
+    const v = modeSel.value;
+    if (v.startsWith('kc:')) return keychain.get(v.slice(3))?.key || '';
+    if (v === 'paste') return keyInput.value.trim();
+    return '';
+  };
 
   const syncAuthUi = () => {
-    const session = modeSel.value === 'session';
-    keyInput.classList.toggle('hidden', session);
-    $('[data-auth-hint]').textContent = session
-      ? 'Requests are authenticated with your logged-in session and logged as "playground".'
-      : 'The key is kept only in this browser tab (sessionStorage) and sent in the Authorization header — never in the URL.';
+    const v = modeSel.value;
+    $('[data-paste-row]').classList.toggle('hidden', v !== 'paste');
+    const hint = $('[data-auth-hint]');
+    if (v === 'session') {
+      hint.textContent = keychain.forUser(userId).length
+        ? 'Uses your logged-in session (logged as "playground"). Pick a saved API key to see it in the generated cURL.'
+        : 'Uses your logged-in session (logged as "playground"). Generated code shows YOUR_API_KEY — create a key in API Keys and it will appear here.';
+    } else if (v === 'paste') {
+      hint.textContent = 'Sent only in the Authorization header, never in the URL. Click Save to remember it in this browser.';
+    } else {
+      const k = keychain.get(v.slice(3));
+      hint.textContent = k ? `Using "${k.name}" — remembered in this browser only (the server stores only its SHA-256 hash). Sent in the Authorization header.` : '';
+    }
+    try { if (v !== 'paste') localStorage.setItem(AUTH_PREF, v); } catch { /* ignore */ }
   };
-  modeSel.addEventListener('change', () => { syncAuthUi(); renderCode(); });
+  modeSel.addEventListener('change', () => { syncAuthUi(); renderCode(); if (modeSel.value === 'paste') keyInput.focus(); });
+  buildAuthOptions();
   syncAuthUi();
+  const onKeychain = () => { if (!container.isConnected) { window.removeEventListener('ayaka:keychain', onKeychain); return; } buildAuthOptions(); syncAuthUi(); renderCode(); };
+  window.addEventListener('ayaka:keychain', onKeychain);
+
+  $('[data-save-key]').addEventListener('click', () => {
+    const k = keyInput.value.trim();
+    if (!isApiKey(k)) { keyInput.classList.add('invalid'); toast('That does not look like an AYAKASYNC key (ac_live_ + 32 characters)', 'error'); return; }
+    keyInput.classList.remove('invalid');
+    const saved = keychain.save({ key: k, name: 'Pasted key' });
+    keyInput.value = '';
+    modeSel.value = `kc:${saved.id}`;
+    buildAuthOptions(); modeSel.value = `kc:${saved.id}`; syncAuthUi(); renderCode();
+    toast('API key saved in this browser');
+  });
 
   const keyForCode = () => {
-    const k = modeSel.value === 'key' ? keyInput.value.trim() : '';
+    const k = activeKey();
     if (!k) return 'YOUR_API_KEY';
-    return state.reveal ? k : `${k.slice(0, 12)}${'*'.repeat(Math.max(0, k.length - 12))}`;
+    return state.mask ? maskKey(k) : k;
   };
 
   function renderCode() {
@@ -207,7 +249,7 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
     const copyBtn = e.target.closest('[data-copy-code]');
     if (copyBtn) {
       // copy always uses the real key when present so the snippet works
-      const raw = modeSel.value === 'key' ? keyInput.value.trim() : '';
+      const raw = activeKey();
       const lang = copyBtn.closest('[data-panel-body="curl"]') ? 'curl' : state.lang;
       copyText(generateCode(lang, { baseUrl: meta.base_url, route: ep.route, method: ep.method, targetUrl: urlInput.value.trim() || ep.input.example, apiKey: raw || 'YOUR_API_KEY' }), 'Code copied');
       return;
@@ -228,9 +270,9 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
   });
   $('[data-copy-route]').addEventListener('click', () => copyText(`${meta.base_url}${ep.route}`, 'Endpoint URL copied'));
   $('[data-use-example]').addEventListener('click', () => { urlInput.value = ep.input.example; urlInput.dispatchEvent(new Event('input')); urlInput.focus(); });
-  $('[data-reveal-key]').addEventListener('change', (e) => { state.reveal = e.target.checked; renderCode(); });
+  $('[data-mask-key]').addEventListener('change', (e) => { state.mask = e.target.checked; renderCode(); });
   urlInput.addEventListener('input', () => { $('[data-url-error]').textContent = ''; urlInput.classList.remove('invalid'); renderCode(); });
-  keyInput.addEventListener('input', () => { setStoredKey(keyInput.value.trim()); renderCode(); });
+  keyInput.addEventListener('input', () => { keyInput.classList.remove('invalid'); renderCode(); });
 
   $('[data-reset]').addEventListener('click', () => {
     urlInput.value = '';
@@ -249,8 +291,8 @@ export async function mountPlayground(container, ep, { loggedIn = false, compact
     const err = validateClientUrl(value, ep.allowed_domains);
     if (err) { $('[data-url-error]').textContent = err; urlInput.classList.add('invalid'); urlInput.focus(); return; }
     const headers = {};
-    if (modeSel.value === 'key') {
-      const k = keyInput.value.trim();
+    if (modeSel.value !== 'session') {
+      const k = activeKey();
       if (!k) { toast('Enter an AYAKASYNC API key or log in to use your session', 'error'); keyInput.focus(); return; }
       headers.Authorization = `Bearer ${k}`;
     } else headers['X-Ayaka-Playground'] = '1';
@@ -339,7 +381,9 @@ async function initEndpointsPage() {
   const params = new URLSearchParams(location.search);
   let catalog;
   try { catalog = await loadCatalog(); } catch (err) { root.innerHTML = `<div class="empty">${icon('server-crash')}${escapeHtml(err.message)}</div>`; icons(root); return; }
-  const loggedIn = (await api('/api/auth/me')).ok;
+  const me = await getMe();
+  const loggedIn = me.ok;
+  const userId = me.ok ? me.data.data.user.id : null;
   const slug = params.get('slug');
 
   if (slug) {
@@ -358,7 +402,7 @@ async function initEndpointsPage() {
       </div>`;
     icons(root);
     bindCopyCode(root.querySelector('.doc-ep'));
-    await mountPlayground(root.querySelector('[data-playground]'), ep, { loggedIn });
+    await mountPlayground(root.querySelector('[data-playground]'), ep, { loggedIn, userId });
     return;
   }
 

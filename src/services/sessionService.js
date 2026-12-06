@@ -37,7 +37,8 @@ export async function createSession(userId, req, client = null) {
 export async function findSession(token) {
   if (!token || typeof token !== 'string' || token.length > 100) return null;
   const r = await query(
-    `SELECT s.id AS session_id, s.last_activity, s.expires_at, u.id, u.name, u.email, u.avatar_url, u.role, u.email_verified, u.created_at
+    `SELECT s.id AS session_id, s.last_activity, s.expires_at, u.id, u.name, u.username, u.email, u.avatar_url, u.bio, u.role, u.email_verified,
+            u.github_login, (u.password_hash IS NOT NULL) AS has_password, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.session_token_hash = $1 AND s.expires_at > NOW()`,
     [hashSessionToken(token)]
