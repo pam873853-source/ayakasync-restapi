@@ -9,8 +9,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const TITLES = {
-  overview: 'Overview', 'api-keys': 'API Keys', endpoints: 'Endpoints', usage: 'API Usage', statistics: 'Statistics', logs: 'Request Logs',
-  playground: 'API Playground', docs: 'Documentation', database: 'Database Status', profile: 'Profile', settings: 'Settings', admin: 'Admin Panel'
+  overview: 'Ringkasan', 'api-keys': 'API Key', endpoints: 'Endpoint', usage: 'Penggunaan API', statistics: 'Statistik', logs: 'Log Request',
+  playground: 'API Playground', docs: 'Dokumentasi', database: 'Status Database', profile: 'Profil', settings: 'Pengaturan', admin: 'Panel Admin'
 };
 const USER_CACHE = 'ayaka-user-cache';
 
@@ -47,7 +47,7 @@ function cacheUser(u) {
 function renderUser() {
   const u = state.user;
   $('[data-avatar]').innerHTML = avatarHtml(u);
-  $('[data-greeting]').textContent = `Welcome, ${u.name.split(' ')[0]}`;
+  $('[data-greeting]').textContent = `Selamat datang, ${u.name.split(' ')[0]}`;
   const isAdmin = u.role === 'admin';
   $$('[data-admin-only]').forEach((el) => el.classList.toggle('hidden', !isAdmin));
   $('[data-sheet-user]').innerHTML = `<div class="avatar">${avatarHtml(u)}</div><div style="min-width:0"><b>${escapeHtml(u.name)}</b>
@@ -80,7 +80,7 @@ function applyMaintenance() {
 /* ------------------------------------------------------------------ */
 function go(view, push = true) {
   if (!TITLES[view]) view = 'overview';
-  if (view === 'admin' && state.user?.role !== 'admin') { toast('The Admin Panel is only available to administrators', 'error'); view = 'overview'; }
+  if (view === 'admin' && state.user?.role !== 'admin') { toast('Panel Admin hanya tersedia untuk administrator', 'error'); view = 'overview'; }
   const changed = state.view !== view;
   state.view = view;
   $$('[data-view-panel]').forEach((p) => p.classList.toggle('active', p.dataset.viewPanel === view));
@@ -96,7 +96,7 @@ function go(view, push = true) {
   LOADERS[view]?.();
 }
 
-function setUpdated() { $('[data-updated]').textContent = `Last updated ${new Date().toLocaleTimeString()}`; }
+function setUpdated() { $('[data-updated]').textContent = `Terakhir diperbarui ${new Date().toLocaleTimeString('id-ID')}`; }
 
 function poll(name, fn, ms) {
   clearInterval(state.pollers[name]);
@@ -131,18 +131,18 @@ function drawChart(id, config) {
   };
   state.charts[id] = new window.Chart(ctx, config);
 }
-const shortDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+const shortDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
 
 /* ------------------------------------------------------------------ */
 /*  Overview                                                           */
 /* ------------------------------------------------------------------ */
 function requestTable(rows, { clickable = false } = {}) {
-  if (!rows.length) return `<div class="empty">${icon('inbox')}No API requests yet. Create a key and call an endpoint, or use the Playground.</div>`;
-  return `<div class="table-wrap"><table class="table"><thead><tr><th>Status</th><th>Endpoint</th><th>Source</th><th>Time</th><th>Error</th><th>When</th></tr></thead><tbody>
+  if (!rows.length) return `<div class="empty">${icon('inbox')}Belum ada request API. Buat key lalu panggil endpoint, atau gunakan Playground.</div>`;
+  return `<div class="table-wrap"><table class="table"><thead><tr><th>Status</th><th>Endpoint</th><th>Sumber</th><th>Waktu</th><th>Error</th><th>Kapan</th></tr></thead><tbody>
     ${rows.map((r) => `<tr class="${clickable ? 'clickable' : ''}" ${clickable ? `data-log-id="${r.id}"` : ''}>
       <td><span class="badge ${r.success ? 'badge-ok' : 'badge-err'}"><span class="dot"></span>${r.status_code}</span></td>
       <td><span class="method">${r.method}</span> <span class="mono" style="font-size:12.5px">${escapeHtml(r.route)}</span></td>
-      <td class="muted">${r.source === 'playground' ? 'Playground' : escapeHtml(r.key_name || 'Deleted key')}</td>
+      <td class="muted">${r.source === 'playground' ? 'Playground' : escapeHtml(r.key_name || 'Key terhapus')}</td>
       <td class="mono">${fmtNum(r.response_time)} ms</td>
       <td class="mono dim" style="font-size:12px">${escapeHtml(r.error_code || '—')}</td>
       <td class="muted" title="${escapeHtml(fmtDate(r.created_at))}">${timeAgo(r.created_at)}</td></tr>`).join('')}
@@ -160,15 +160,15 @@ async function loadOverview(silent = false) {
   const d = r.data.data;
   $$('[data-s]').forEach((el) => { el.classList.remove('skeleton'); counter(el, d[el.dataset.s], !silent); });
   $('[data-s="average_response_time"]').dataset.suffix = '';
-  $('[data-s-sub="requests_today"]').textContent = `${fmtNum(d.requests_today)} today`;
-  $('[data-s-sub="total_api_keys"]').textContent = `${fmtNum(d.total_api_keys)} total keys`;
-  $('[data-s-sub="active_endpoints"]').textContent = `${fmtNum(d.active_endpoints)} active on this server`;
-  $('[data-s-sub="success_rate"]').textContent = d.total_requests ? `${((d.successful_requests / d.total_requests) * 100).toFixed(1)}% success rate` : 'No requests yet';
+  $('[data-s-sub="requests_today"]').textContent = `${fmtNum(d.requests_today)} hari ini`;
+  $('[data-s-sub="total_api_keys"]').textContent = `${fmtNum(d.total_api_keys)} total key`;
+  $('[data-s-sub="active_endpoints"]').textContent = `${fmtNum(d.active_endpoints)} aktif di server ini`;
+  $('[data-s-sub="success_rate"]').textContent = d.total_requests ? `${((d.successful_requests / d.total_requests) * 100).toFixed(1)}% tingkat keberhasilan` : 'Belum ada request';
   const srv = $('[data-server-status]'); srv.classList.remove('skeleton'); srv.textContent = d.server.status;
   $('[data-server-sub]').textContent = `${d.server.environment} · v${d.server.version} · ${d.server.runtime}`;
   const db = $('[data-db-status]'); db.classList.remove('skeleton'); db.textContent = d.database.status;
   db.style.color = d.database.connected ? '' : 'var(--danger)';
-  $('[data-db-sub]').textContent = d.database.connected ? `PostgreSQL · ${d.database.latency_ms} ms latency` : 'Connection failed';
+  $('[data-db-sub]').textContent = d.database.connected ? `PostgreSQL · ${d.database.latency_ms} ms latensi` : 'Koneksi gagal';
   $('[data-recent]').innerHTML = requestTable(d.recent_requests);
   icons($('[data-recent]'));
   if (u.ok) {
@@ -179,7 +179,7 @@ async function loadOverview(silent = false) {
         labels: s.map((x) => shortDate(x.date)),
         datasets: [
           { label: 'Total', data: s.map((x) => x.total), borderColor: chartColors().main, backgroundColor: 'rgba(255,255,255,.06)', fill: true, tension: .35, pointRadius: 2 },
-          { label: 'Failed', data: s.map((x) => x.failed), borderColor: chartColors().dim, borderDash: [4, 4], tension: .35, pointRadius: 0 }
+          { label: 'Gagal', data: s.map((x) => x.failed), borderColor: chartColors().dim, borderDash: [4, 4], tension: .35, pointRadius: 0 }
         ]
       },
       options: silent ? { animation: false } : {}
@@ -193,10 +193,10 @@ async function loadOverview(silent = false) {
 /*  API Keys                                                           */
 /* ------------------------------------------------------------------ */
 function keyStatusBadge(k) {
-  if (k.status === 'revoked') return '<span class="badge badge-err"><span class="dot"></span>Revoked</span>';
-  if (k.expired) return '<span class="badge badge-warn"><span class="dot"></span>Expired</span>';
-  if (k.status === 'inactive') return '<span class="badge"><span class="dot"></span>Inactive</span>';
-  return '<span class="badge badge-ok"><span class="dot"></span>Active</span>';
+  if (k.status === 'revoked') return '<span class="badge badge-err"><span class="dot"></span>Dicabut</span>';
+  if (k.expired) return '<span class="badge badge-warn"><span class="dot"></span>Kedaluwarsa</span>';
+  if (k.status === 'inactive') return '<span class="badge"><span class="dot"></span>Nonaktif</span>';
+  return '<span class="badge badge-ok"><span class="dot"></span>Aktif</span>';
 }
 
 async function loadKeys() {
@@ -207,23 +207,23 @@ async function loadKeys() {
   const keys = r.data.data.keys;
   keychain.prune(state.user.id, keys.filter((k) => k.status !== 'revoked').map((k) => k.id));
   $('[data-key-count]').textContent = `${keys.length} key${keys.length === 1 ? '' : 's'}`;
-  if (!keys.length) { wrap.innerHTML = `<div class="empty">${icon('key-round')}You have no API keys yet. Generate one above.</div>`; icons(wrap); return; }
-  wrap.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Requests</th><th>Last used</th><th>Created</th><th>Expires</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+  if (!keys.length) { wrap.innerHTML = `<div class="empty">${icon('key-round')}Anda belum punya API key. Buat satu di atas.</div>`; icons(wrap); return; }
+  wrap.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Key</th><th>Status</th><th>Request</th><th>Terakhir dipakai</th><th>Dibuat</th><th>Kedaluwarsa</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
     ${keys.map((k) => `<tr data-key="${k.id}">
-      <td><b>${escapeHtml(k.name)}</b>${keychain.get(k.id) ? '<div><span class="badge badge-sm" title="The full key is remembered in this browser for the Playground and code examples">' + icon('bookmark-check') + ' Saved in this browser</span></div>' : ''}</td>
-      <td class="mono" style="font-size:12.5px">${escapeHtml(k.masked_key)}${keychain.get(k.id) ? ` <button class="btn btn-sm btn-ghost btn-icon" data-copy-full title="Copy full key (from this browser)" aria-label="Copy full key">${icon('copy')}</button>` : ''}</td>
+      <td><b>${escapeHtml(k.name)}</b>${keychain.get(k.id) ? '<div><span class="badge badge-sm" title="Key lengkap diingat di browser ini untuk Playground dan contoh kode">' + icon('bookmark-check') + ' Tersimpan di browser ini</span></div>' : ''}</td>
+      <td class="mono" style="font-size:12.5px">${escapeHtml(k.masked_key)}${keychain.get(k.id) ? ` <button class="btn btn-sm btn-ghost btn-icon" data-copy-full title="Salin key lengkap (dari browser ini)" aria-label="Salin key lengkap">${icon('copy')}</button>` : ''}</td>
       <td>${keyStatusBadge(k)}</td>
       <td class="mono">${fmtNum(k.total_requests)}</td>
       <td class="muted" title="${escapeHtml(fmtDate(k.last_used_at))}">${timeAgo(k.last_used_at)}</td>
       <td class="muted">${fmtDate(k.created_at, { timeStyle: undefined })}</td>
-      <td class="muted">${k.expires_at ? fmtDate(k.expires_at, { timeStyle: undefined }) : 'Never'}</td>
+      <td class="muted">${k.expires_at ? fmtDate(k.expires_at, { timeStyle: undefined }) : 'Tidak pernah'}</td>
       <td><div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">
-        ${k.status !== 'revoked' ? `<label class="switch" title="${k.status === 'active' ? 'Deactivate' : 'Activate'}"><input type="checkbox" data-toggle ${k.status === 'active' ? 'checked' : ''} aria-label="Active"><span></span></label>` : ''}
-        <button class="btn btn-sm btn-ghost btn-icon" data-rename title="Rename" aria-label="Rename">${icon('pencil')}</button>
-        <button class="btn btn-sm btn-ghost btn-icon" data-key-logs title="View logs" aria-label="View logs">${icon('scroll-text')}</button>
-        ${keychain.get(k.id) ? `<button class="btn btn-sm btn-ghost btn-icon" data-forget title="Forget in this browser" aria-label="Forget in this browser">${icon('bookmark-x')}</button>` : (k.status !== 'revoked' ? `<button class="btn btn-sm btn-ghost btn-icon" data-remember title="Save the full key in this browser" aria-label="Save in this browser">${icon('bookmark-plus')}</button>` : '')}
-        ${k.status !== 'revoked' ? `<button class="btn btn-sm btn-danger" data-revoke>Revoke</button>` : ''}
-        <button class="btn btn-sm btn-ghost btn-icon btn-danger" data-delete title="Delete" aria-label="Delete">${icon('trash-2')}</button>
+        ${k.status !== 'revoked' ? `<label class="switch" title="${k.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}"><input type="checkbox" data-toggle ${k.status === 'active' ? 'checked' : ''} aria-label="Aktif"><span></span></label>` : ''}
+        <button class="btn btn-sm btn-ghost btn-icon" data-rename title="Ganti nama" aria-label="Ganti nama">${icon('pencil')}</button>
+        <button class="btn btn-sm btn-ghost btn-icon" data-key-logs title="Lihat log" aria-label="Lihat log">${icon('scroll-text')}</button>
+        ${keychain.get(k.id) ? `<button class="btn btn-sm btn-ghost btn-icon" data-forget title="Lupakan di browser ini" aria-label="Lupakan di browser ini">${icon('bookmark-x')}</button>` : (k.status !== 'revoked' ? `<button class="btn btn-sm btn-ghost btn-icon" data-remember title="Simpan key lengkap di browser ini" aria-label="Simpan di browser ini">${icon('bookmark-plus')}</button>` : '')}
+        ${k.status !== 'revoked' ? `<button class="btn btn-sm btn-danger" data-revoke>Cabut</button>` : ''}
+        <button class="btn btn-sm btn-ghost btn-icon btn-danger" data-delete title="Hapus" aria-label="Hapus">${icon('trash-2')}</button>
       </div></td></tr>`).join('')}
   </tbody></table></div>`;
   icons(wrap);
@@ -234,16 +234,16 @@ function showNewKey(key) {
   // remembered in this browser by default so the Playground / generated cURL can use the real key
   keychain.save({ id: key.id, name: key.name, key: key.key, user_id: state.user.id });
   const m = openModal(`
-    <h3>Your new API key</h3>
-    <p class="muted" style="margin-bottom:14px">Copy it now. The server stores <b style="color:var(--text)">only its SHA-256 hash</b> and can never show it again.</p>
+    <h3>API key baru Anda</h3>
+    <p class="muted" style="margin-bottom:14px">Salin sekarang. Server <b style="color:var(--text)">hanya menyimpan hash SHA-256-nya</b> dan tidak bisa menampilkannya lagi.</p>
     <div class="key-reveal"><span style="flex:1">${escapeHtml(key.key)}</span></div>
-    <label class="checkbox" style="margin-top:12px;font-size:13px"><input type="checkbox" data-remember-new checked> Remember this key in this browser (used by the Playground and generated cURL)</label>
+    <label class="checkbox" style="margin-top:12px;font-size:13px"><input type="checkbox" data-remember-new checked> Ingat key ini di browser ini (dipakai oleh Playground dan cURL otomatis)</label>
     <div class="modal-actions">
-      <button class="btn" data-use-pg>${icon('terminal-square')} Use in Playground</button>
-      <button class="btn btn-primary" data-copy-key>${icon('copy')} Copy API Key</button>
+      <button class="btn" data-use-pg>${icon('terminal-square')} Pakai di Playground</button>
+      <button class="btn btn-primary" data-copy-key>${icon('copy')} Salin API Key</button>
     </div>
-    <div class="modal-actions" style="margin-top:8px"><button class="btn btn-ghost" data-done>I have saved my key</button></div>`, { dismissible: false });
-  m.el.querySelector('[data-copy-key]').onclick = () => copyText(key.key, 'API key copied');
+    <div class="modal-actions" style="margin-top:8px"><button class="btn btn-ghost" data-done>Saya sudah menyimpan key saya</button></div>`, { dismissible: false });
+  m.el.querySelector('[data-copy-key]').onclick = () => copyText(key.key, 'API key disalin');
   m.el.querySelector('[data-remember-new]').onchange = (e) => {
     if (e.target.checked) keychain.save({ id: key.id, name: key.name, key: key.key, user_id: state.user.id });
     else keychain.remove(key.id);
@@ -252,7 +252,7 @@ function showNewKey(key) {
   m.el.querySelector('[data-use-pg]').onclick = () => {
     keychain.save({ id: key.id, name: key.name, key: key.key, user_id: state.user.id });
     try { localStorage.setItem('ayaka-pg-auth', `kc:${key.id}`); } catch { /* ignore */ }
-    m.close(); toast('Key selected in the Playground'); go('playground');
+    m.close(); toast('Key dipilih di Playground'); go('playground');
   };
   m.el.querySelector('[data-done]').onclick = () => m.close();
 }
@@ -262,10 +262,10 @@ function bindKeys() {
     e.preventDefault();
     const f = e.currentTarget;
     const name = f.name.value.trim();
-    if (!name) { f.name.classList.add('invalid'); toast('Give your key a name', 'error'); return; }
+    if (!name) { f.name.classList.add('invalid'); toast('Beri nama untuk key Anda', 'error'); return; }
     f.name.classList.remove('invalid');
     const btn = f.querySelector('[type=submit]');
-    setLoading(btn, true, 'Generating…');
+    setLoading(btn, true, 'Membuat…');
     const r = await api('/api/keys', { method: 'POST', body: { name, expires_in_days: f.expires.value ? Number(f.expires.value) : null } });
     setLoading(btn, false);
     if (!r.ok) return toast(errMsg(r), 'error');
@@ -279,42 +279,42 @@ function bindKeys() {
     const id = row.dataset.key;
     const name = row.querySelector('b').textContent;
     if (e.target.closest('[data-revoke]')) {
-      if (!(await confirmModal({ title: 'Revoke API key?', message: `"${name}" will stop working immediately. Revoked keys cannot be re-activated.`, confirmText: 'Revoke key', danger: true }))) return;
+      if (!(await confirmModal({ title: 'Cabut API key?', message: `"${name}" akan langsung berhenti berfungsi. Key yang dicabut tidak bisa diaktifkan lagi.`, confirmText: 'Cabut key', danger: true }))) return;
       const r = await api(`/api/keys/${id}/revoke`, { method: 'POST' });
-      r.ok ? toast('API key revoked') : toast(errMsg(r), 'error');
+      r.ok ? toast('API key dicabut') : toast(errMsg(r), 'error');
       loadKeys();
     } else if (e.target.closest('[data-delete]')) {
-      if (!(await confirmModal({ title: 'Delete API key?', message: `"${name}" will be permanently deleted. Existing logs are kept without the key reference.`, confirmText: 'Delete key', danger: true }))) return;
+      if (!(await confirmModal({ title: 'Hapus API key?', message: `"${name}" akan dihapus permanen. Log yang ada tetap disimpan tanpa referensi key.`, confirmText: 'Hapus key', danger: true }))) return;
       const r = await api(`/api/keys/${id}`, { method: 'DELETE' });
-      r.ok ? toast('API key deleted') : toast(errMsg(r), 'error');
+      r.ok ? toast('API key dihapus') : toast(errMsg(r), 'error');
       loadKeys();
     } else if (e.target.closest('[data-rename]')) {
-      const m = openModal(`<h3>Rename API key</h3><form data-f><div class="field" style="margin-top:12px"><label>Name</label><input class="input" name="n" maxlength="60" value="${escapeHtml(name)}" required></div>
-        <div class="modal-actions"><button type="button" class="btn" data-c>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form>`);
+      const m = openModal(`<h3>Ganti nama API key</h3><form data-f><div class="field" style="margin-top:12px"><label>Nama</label><input class="input" name="n" maxlength="60" value="${escapeHtml(name)}" required></div>
+        <div class="modal-actions"><button type="button" class="btn" data-c>Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div></form>`);
       m.el.querySelector('[data-c]').onclick = () => m.close();
       m.el.querySelector('[data-f]').onsubmit = async (ev) => {
         ev.preventDefault();
         const r = await api(`/api/keys/${id}`, { method: 'PATCH', body: { name: ev.target.n.value.trim() } });
         if (!r.ok) return toast(errMsg(r), 'error');
-        m.close(); toast('API key renamed'); loadKeys();
+        m.close(); toast('Nama API key diubah'); loadKeys();
       };
     } else if (e.target.closest('[data-copy-full]')) {
-      const k = keychain.get(id); if (k) copyText(k.key, 'Full API key copied');
+      const k = keychain.get(id); if (k) copyText(k.key, 'API key lengkap disalin');
     } else if (e.target.closest('[data-forget]')) {
-      keychain.remove(id); toast('Key forgotten in this browser (it still works)'); loadKeys();
+      keychain.remove(id); toast('Key dilupakan di browser ini (key tetap berfungsi)'); loadKeys();
     } else if (e.target.closest('[data-remember]')) {
-      const m = openModal(`<h3>Save key in this browser</h3><p class="muted">The server only has the hash of "${escapeHtml(name)}". Paste the full key you copied when it was created.</p>
-        <form data-f><div class="field" style="margin-top:12px"><label>Full API key</label><input class="input mono" name="k" placeholder="ac_live_…" autocomplete="off" spellcheck="false" required></div>
-        <div class="modal-actions"><button type="button" class="btn" data-c>Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form>`);
+      const m = openModal(`<h3>Simpan key di browser ini</h3><p class="muted">Server hanya memiliki hash dari "${escapeHtml(name)}". Tempel key lengkap yang Anda salin saat key dibuat.</p>
+        <form data-f><div class="field" style="margin-top:12px"><label>API key lengkap</label><input class="input mono" name="k" placeholder="ac_live_…" autocomplete="off" spellcheck="false" required></div>
+        <div class="modal-actions"><button type="button" class="btn" data-c>Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div></form>`);
       m.el.querySelector('[data-c]').onclick = () => m.close();
       m.el.querySelector('[data-f]').onsubmit = async (ev) => {
         ev.preventDefault();
         const val = ev.target.k.value.trim();
         const keys = JSON.parse($('[data-keys]').dataset.keys || '[]');
         const meta = keys.find((x) => x.id === id);
-        if (!/^ac_live_[A-Za-z0-9]{32}$/.test(val) || (meta?.prefix && !val.startsWith(meta.prefix))) return toast('This is not the full key for this entry', 'error');
+        if (!/^ac_live_[A-Za-z0-9]{32}$/.test(val) || (meta?.prefix && !val.startsWith(meta.prefix))) return toast('Ini bukan key lengkap untuk entri ini', 'error');
         keychain.save({ id, name, key: val, user_id: state.user.id });
-        m.close(); toast('Key saved in this browser'); loadKeys();
+        m.close(); toast('Key disimpan di browser ini'); loadKeys();
       };
     } else if (e.target.closest('[data-key-logs]')) {
       state.logKeyFilter = id; go('logs');
@@ -326,7 +326,7 @@ function bindKeys() {
     const status = t.checked ? 'active' : 'inactive';
     const r = await api(`/api/keys/${id}`, { method: 'PATCH', body: { status } });
     if (!r.ok) { t.checked = !t.checked; return toast(errMsg(r), 'error'); }
-    toast(`API key ${status === 'active' ? 'activated' : 'deactivated'}`);
+    toast(`API key ${status === 'active' ? 'diaktifkan' : 'dinonaktifkan'}`);
     loadKeys();
   });
 }
@@ -337,9 +337,9 @@ function bindKeys() {
 async function loadEndpoints() {
   let c;
   try { c = await loadCatalog(); } catch (err) { $('[data-ep-list]').innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`; return; }
-  $('[data-ep-summary]').textContent = `${c.total} endpoints · ${c.active} active on this server. Status is computed from real provider configuration.`;
+  $('[data-ep-summary]').textContent = `${c.total} endpoint · ${c.active} aktif di server ini. Status dihitung dari konfigurasi provider yang sebenarnya.`;
   const cats = $('[data-ep-cats]');
-  cats.innerHTML = `<button class="chip" data-cat="all">All</button>${c.categories.map((x) => `<button class="chip" data-cat="${x.id}">${icon(x.icon)} ${escapeHtml(x.label)} <span class="dim">${x.active}/${x.total}</span></button>`).join('')}`;
+  cats.innerHTML = `<button class="chip" data-cat="all">Semua</button>${c.categories.map((x) => `<button class="chip" data-cat="${x.id}">${icon(x.icon)} ${escapeHtml(x.label)} <span class="dim">${x.active}/${x.total}</span></button>`).join('')}`;
   const render = () => {
     const s = $('[data-ep-search]').value.toLowerCase();
     $$('[data-cat]', cats).forEach((b) => b.classList.toggle('active', b.dataset.cat === state.epCategory));
@@ -365,19 +365,19 @@ async function loadUsage() {
   drawChart('usage-chart', {
     type: 'bar', stacked: true,
     data: { labels: d.series.map((x) => shortDate(x.date)), datasets: [
-      { label: 'Success', data: d.series.map((x) => x.success), backgroundColor: chartColors().main, borderRadius: 4 },
-      { label: 'Failed', data: d.series.map((x) => x.failed), backgroundColor: chartColors().dim, borderRadius: 4 }
+      { label: 'Berhasil', data: d.series.map((x) => x.success), backgroundColor: chartColors().main, borderRadius: 4 },
+      { label: 'Gagal', data: d.series.map((x) => x.failed), backgroundColor: chartColors().dim, borderRadius: 4 }
     ] }
   });
   const be = d.by_endpoint;
   drawChart('endpoint-chart', {
     type: 'bar',
-    data: { labels: be.map((x) => x.name), datasets: [{ label: 'Requests', data: be.map((x) => x.total), backgroundColor: chartColors().main, borderRadius: 4 }] },
+    data: { labels: be.map((x) => x.name), datasets: [{ label: 'Request', data: be.map((x) => x.total), backgroundColor: chartColors().main, borderRadius: 4 }] },
     options: { indexAxis: 'y', plugins: { legend: { display: false } } }
   });
-  $('[data-usage-table]').innerHTML = be.length ? `<div class="table-wrap"><table class="table" style="min-width:0"><thead><tr><th>Endpoint</th><th>Total</th><th>OK</th><th>Failed</th></tr></thead><tbody>
+  $('[data-usage-table]').innerHTML = be.length ? `<div class="table-wrap"><table class="table" style="min-width:0"><thead><tr><th>Endpoint</th><th>Total</th><th>OK</th><th>Gagal</th></tr></thead><tbody>
     ${be.map((x) => `<tr><td>${escapeHtml(x.name)}</td><td class="mono">${fmtNum(x.total)}</td><td class="mono">${fmtNum(x.success)}</td><td class="mono">${fmtNum(x.failed)}</td></tr>`).join('')}</tbody></table></div>`
-    : `<div class="empty">${icon('chart-bar')}No usage in this period.</div>`;
+    : `<div class="empty">${icon('chart-bar')}Belum ada penggunaan di periode ini.</div>`;
   icons($('[data-usage-table]'));
   setUpdated();
   poll('usage', loadUsage, 30000);
@@ -406,10 +406,10 @@ async function loadLogs(silent = false) {
   const r = await api(`/api/dashboard/logs?${params}`);
   if (!r.ok) { wrap.innerHTML = `<div class="empty">${escapeHtml(errMsg(r))}</div>`; return; }
   const { items, pagination: p } = r.data.data;
-  wrap.innerHTML = (state.logKeyFilter ? `<div class="notice" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">Filtered by API key <button class="btn btn-sm" data-clear-key>Clear</button></div>` : '') + requestTable(items, { clickable: true });
+  wrap.innerHTML = (state.logKeyFilter ? `<div class="notice" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">Difilter berdasarkan API key <button class="btn btn-sm" data-clear-key>Hapus filter</button></div>` : '') + requestTable(items, { clickable: true });
   $('[data-pagination]').innerHTML = `<span>${fmtNum(p.total)} request${p.total === 1 ? '' : 's'} · page ${p.page} of ${p.pages}</span>
-    <div style="display:flex;gap:6px"><button class="btn btn-sm" data-page="${p.page - 1}" ${p.page <= 1 ? 'disabled' : ''}>${icon('chevron-left')} Prev</button>
-    <button class="btn btn-sm" data-page="${p.page + 1}" ${p.page >= p.pages ? 'disabled' : ''}>Next ${icon('chevron-right')}</button></div>`;
+    <div style="display:flex;gap:6px"><button class="btn btn-sm" data-page="${p.page - 1}" ${p.page <= 1 ? 'disabled' : ''}>${icon('chevron-left')} Sebelumnya</button>
+    <button class="btn btn-sm" data-page="${p.page + 1}" ${p.page >= p.pages ? 'disabled' : ''}>Berikutnya ${icon('chevron-right')}</button></div>`;
   icons(wrap); icons($('[data-pagination]'));
   setUpdated();
   poll('logs', loadLogs, 20000);
@@ -426,22 +426,22 @@ function bindLogs() {
     const r = await api(`/api/dashboard/logs/${row.dataset.logId}`);
     if (!r.ok) return toast(errMsg(r), 'error');
     const l = r.data.data.log;
-    const m = openModal(`<h3>Request detail</h3>
+    const m = openModal(`<h3>Detail request</h3>
       <dl class="kv" style="margin-top:14px">
         <dt>Request ID</dt><dd class="mono">${escapeHtml(l.request_id)}</dd>
         <dt>Endpoint</dt><dd>${escapeHtml(l.endpoint_name || l.endpoint_slug || '—')}</dd>
-        <dt>Route</dt><dd class="mono">${escapeHtml(l.method)} ${escapeHtml(l.route)}</dd>
-        <dt>Status</dt><dd>${l.success ? 'Success' : 'Failed'} · HTTP ${l.status_code}</dd>
-        <dt>Error code</dt><dd class="mono">${escapeHtml(l.error_code || '—')}</dd>
-        <dt>Response time</dt><dd>${fmtNum(l.response_time)} ms</dd>
-        <dt>Target host</dt><dd class="mono">${escapeHtml(l.target_host || '—')}</dd>
-        <dt>Source</dt><dd>${l.source === 'playground' ? 'Dashboard playground (session)' : `API key ${escapeHtml(l.key_name || '(deleted)')} ${l.key_prefix ? `<span class="mono dim">${escapeHtml(l.key_prefix)}…</span>` : ''}`}</dd>
-        <dt>Timestamp</dt><dd>${fmtDate(l.created_at, { timeStyle: 'medium' })}</dd>
+        <dt>Rute</dt><dd class="mono">${escapeHtml(l.method)} ${escapeHtml(l.route)}</dd>
+        <dt>Status</dt><dd>${l.success ? 'Berhasil' : 'Gagal'} · HTTP ${l.status_code}</dd>
+        <dt>Kode error</dt><dd class="mono">${escapeHtml(l.error_code || '—')}</dd>
+        <dt>Waktu respons</dt><dd>${fmtNum(l.response_time)} ms</dd>
+        <dt>Host tujuan</dt><dd class="mono">${escapeHtml(l.target_host || '—')}</dd>
+        <dt>Sumber</dt><dd>${l.source === 'playground' ? 'Playground dashboard (sesi)' : `API key ${escapeHtml(l.key_name || '(terhapus)')} ${l.key_prefix ? `<span class="mono dim">${escapeHtml(l.key_prefix)}…</span>` : ''}`}</dd>
+        <dt>Waktu</dt><dd>${fmtDate(l.created_at, { timeStyle: 'medium' })}</dd>
       </dl>
-      <p class="dim" style="font-size:12px;margin-top:14px">API keys, headers and secrets are never stored in logs.</p>
-      <div class="modal-actions"><button class="btn" data-copy>${icon('copy')} Copy request ID</button><button class="btn btn-primary" data-c>Close</button></div>`);
+      <p class="dim" style="font-size:12px;margin-top:14px">API key, header, dan data rahasia tidak pernah disimpan di log.</p>
+      <div class="modal-actions"><button class="btn" data-copy>${icon('copy')} Salin request ID</button><button class="btn btn-primary" data-c>Tutup</button></div>`);
     m.el.querySelector('[data-c]').onclick = () => m.close();
-    m.el.querySelector('[data-copy]').onclick = () => copyText(l.request_id, 'Request ID copied');
+    m.el.querySelector('[data-copy]').onclick = () => copyText(l.request_id, 'Request ID disalin');
   });
 }
 
@@ -491,12 +491,12 @@ async function loadDocs() {
   let lang = box.dataset.lang || 'curl';
   const opts = { baseUrl: meta.base_url, route: '/api/v1/youtube/info', targetUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
   box.innerHTML = `<div class="tabs">${LANGS.map((l) => `<button class="tab ${l.id === lang ? 'active' : ''}" data-l="${l.id}">${l.label}</button>`).join('')}</div>
-    <div class="code"><div class="code-head"><span>${LANGS.find((l) => l.id === lang).label}</span><button class="btn btn-sm btn-ghost" data-cc>${icon('copy')} Copy Code</button></div><pre>${escapeHtml(generateCode(lang, opts))}</pre></div>`;
+    <div class="code"><div class="code-head"><span>${LANGS.find((l) => l.id === lang).label}</span><button class="btn btn-sm btn-ghost" data-cc>${icon('copy')} Salin Kode</button></div><pre>${escapeHtml(generateCode(lang, opts))}</pre></div>`;
   icons(box);
   box.onclick = (e) => {
     const t = e.target.closest('[data-l]');
     if (t) { box.dataset.lang = t.dataset.l; loadDocs(); }
-    if (e.target.closest('[data-cc]')) copyText(generateCode(lang, opts), 'Code copied');
+    if (e.target.closest('[data-cc]')) copyText(generateCode(lang, opts), 'Kode disalin');
   };
 }
 
@@ -508,27 +508,27 @@ async function loadDatabase(silent = false) {
   if (!silent) { info.innerHTML = '<div class="skeleton sk-line"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line"></div>'; totals.innerHTML = info.innerHTML; }
   const r = await api('/api/dashboard/database');
   if (!r.ok) {
-    info.innerHTML = `<div class="status-row"><span>Database Status</span><span class="badge badge-err"><span class="dot"></span>UNREACHABLE</span></div><p class="muted" style="margin-top:10px">${escapeHtml(errMsg(r))}</p>`;
-    totals.innerHTML = '<div class="empty">Unavailable</div>';
+    info.innerHTML = `<div class="status-row"><span>Status Database</span><span class="badge badge-err"><span class="dot"></span>TIDAK TERJANGKAU</span></div><p class="muted" style="margin-top:10px">${escapeHtml(errMsg(r))}</p>`;
+    totals.innerHTML = '<div class="empty">Tidak tersedia</div>';
     return;
   }
   const d = r.data.data;
   const ok = d.connection === 'CONNECTED';
   info.innerHTML = `
-    <div class="status-row"><span>Neon Connection</span><span class="badge ${ok ? 'badge-ok' : 'badge-err'}"><span class="dot"></span>${d.connection}</span></div>
-    <div class="status-row"><span>Database Status</span><b style="${ok ? '' : 'color:var(--danger)'}">${escapeHtml(d.status)}</b></div>
-    <div class="status-row"><span>Latency</span><span class="mono">${d.latency_ms != null ? `${d.latency_ms} ms` : '—'}</span></div>
+    <div class="status-row"><span>Koneksi Neon</span><span class="badge ${ok ? 'badge-ok' : 'badge-err'}"><span class="dot"></span>${d.connection}</span></div>
+    <div class="status-row"><span>Status Database</span><b style="${ok ? '' : 'color:var(--danger)'}">${escapeHtml(d.status)}</b></div>
+    <div class="status-row"><span>Latensi</span><span class="mono">${d.latency_ms != null ? `${d.latency_ms} ms` : '—'}</span></div>
     <div class="status-row"><span>Server</span><span class="mono">${escapeHtml(d.server_version || '—')}</span></div>
     <div class="status-row"><span>Database</span><span class="mono">${escapeHtml(d.database_name || '—')}</span></div>
-    <div class="status-row"><span>SSL</span><span>${d.ssl ? 'Enabled' : 'Disabled (local)'}</span></div>
-    <div class="status-row"><span>Last Database Check</span><span>${fmtDate(d.last_check, { timeStyle: 'medium' })}</span></div>
+    <div class="status-row"><span>SSL</span><span>${d.ssl ? 'Aktif' : 'Nonaktif (lokal)'}</span></div>
+    <div class="status-row"><span>Pemeriksaan Database Terakhir</span><span>${fmtDate(d.last_check, { timeStyle: 'medium' })}</span></div>
     ${d.error ? `<p class="muted" style="margin-top:10px;color:var(--danger)">${escapeHtml(d.error)}</p>` : ''}`;
   totals.innerHTML = d.totals ? `
-    <div class="status-row"><span>Total Users</span><b>${fmtNum(d.totals.users)}</b></div>
-    <div class="status-row"><span>Total API Keys</span><b>${fmtNum(d.totals.api_keys)}</b></div>
-    <div class="status-row"><span>Active API Keys</span><b>${fmtNum(d.totals.active_api_keys)}</b></div>
-    <div class="status-row"><span>Total API Requests</span><b>${fmtNum(d.totals.api_requests)}</b></div>
-    <div class="status-row"><span>Endpoints</span><b>${fmtNum(d.totals.endpoints)}</b></div>` : '<div class="empty">Totals unavailable while the database is offline.</div>';
+    <div class="status-row"><span>Total Pengguna</span><b>${fmtNum(d.totals.users)}</b></div>
+    <div class="status-row"><span>Total API Key</span><b>${fmtNum(d.totals.api_keys)}</b></div>
+    <div class="status-row"><span>API Key Aktif</span><b>${fmtNum(d.totals.active_api_keys)}</b></div>
+    <div class="status-row"><span>Total Request API</span><b>${fmtNum(d.totals.api_requests)}</b></div>
+    <div class="status-row"><span>Endpoint</span><b>${fmtNum(d.totals.endpoints)}</b></div>` : '<div class="empty">Total tidak tersedia saat database offline.</div>';
   setUpdated();
   poll('database', loadDatabase, 30000);
 }
@@ -536,15 +536,15 @@ async function loadDatabase(silent = false) {
 /* ------------------------------------------------------------------ */
 /*  Statistics (real aggregates from api_requests)                     */
 /* ------------------------------------------------------------------ */
-const CATEGORY_LABELS = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', twitter: 'Twitter / X', pinterest: 'Pinterest', threads: 'Threads', snackvideo: 'SnackVideo', capcut: 'CapCut', spotify: 'Spotify', soundcloud: 'SoundCloud', utility: 'Utility', Other: 'Other' };
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const CATEGORY_LABELS = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', twitter: 'Twitter / X', pinterest: 'Pinterest', threads: 'Threads', snackvideo: 'SnackVideo', capcut: 'CapCut', spotify: 'Spotify', soundcloud: 'SoundCloud', utility: 'Utilitas', Other: 'Lainnya' };
+const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const GREYS = ['#FFFFFF', '#BDBDBD', '#8A8A8A', '#5E5E5E', '#3F3F3F', '#D9D9D9', '#A3A3A3', '#707070', '#4D4D4D', '#2E2E2E'];
 
 function doughnut(id, labels, values) {
   const empty = !values.some((v) => v > 0);
   const holder = document.querySelector(`[data-empty-for="${id}"]`);
   document.getElementById(id).parentElement.classList.toggle('hidden', empty);
-  if (holder) holder.innerHTML = empty ? `<div class="empty" style="padding:28px 10px">${icon('chart-pie')}No requests in this range yet.</div>` : '';
+  if (holder) holder.innerHTML = empty ? `<div class="empty" style="padding:28px 10px">${icon('chart-pie')}Belum ada request di rentang ini.</div>` : '';
   if (empty) { state.charts[id]?.destroy(); delete state.charts[id]; icons(holder); return; }
   const light = document.documentElement.dataset.theme === 'light';
   const palette = light ? [...GREYS].reverse() : GREYS;
@@ -556,7 +556,7 @@ function doughnut(id, labels, values) {
 }
 
 function barList(rows, { label, value, total, sub }) {
-  if (!rows.length) return `<div class="empty" style="padding:22px 10px">${icon('inbox')}No data in this range yet.</div>`;
+  if (!rows.length) return `<div class="empty" style="padding:22px 10px">${icon('inbox')}Belum ada data di rentang ini.</div>`;
   const max = Math.max(...rows.map(value), 1);
   return `<div class="bar-list">${rows.map((r) => `
     <div class="bar-row"><div class="bar-label"><span>${label(r)}</span><b class="mono">${fmtNum(value(r))}</b></div>
@@ -570,10 +570,10 @@ async function loadStatistics(silent = false) {
   if (!r.ok) { if (!silent) toast(errMsg(r), 'error'); return; }
   const d = r.data.data; const t = d.totals;
   const set = (k, v, sub) => { const el = $(`[data-st="${k}"]`); el.classList.remove('skeleton'); el.textContent = v; $(`[data-st-sub="${k}"]`).textContent = sub; };
-  set('total', fmtNum(t.total), `${fmtNum(t.success)} ok · ${fmtNum(t.failed)} failed`);
-  set('success_rate', t.success_rate === null ? '—' : `${t.success_rate}%`, t.total ? `${t.endpoints_used} endpoint(s) used` : 'no requests yet');
-  set('p50_ms', t.total ? `${fmtNum(t.p50_ms)} ms` : '—', t.total ? `avg ${fmtNum(t.avg_ms)} ms` : 'median response time');
-  set('p95_ms', t.total ? `${fmtNum(t.p95_ms)} ms` : '—', t.total ? `max ${fmtNum(t.max_ms)} ms` : '95th percentile');
+  set('total', fmtNum(t.total), `${fmtNum(t.success)} berhasil · ${fmtNum(t.failed)} gagal`);
+  set('success_rate', t.success_rate === null ? '—' : `${t.success_rate}%`, t.total ? `${t.endpoints_used} endpoint dipakai` : 'belum ada request');
+  set('p50_ms', t.total ? `${fmtNum(t.p50_ms)} ms` : '—', t.total ? `rata-rata ${fmtNum(t.avg_ms)} ms` : 'waktu respons median');
+  set('p95_ms', t.total ? `${fmtNum(t.p95_ms)} ms` : '—', t.total ? `maks ${fmtNum(t.max_ms)} ms` : 'persentil ke-95');
 
   const c = chartColors();
   drawChart('stats-hourly', {
@@ -581,8 +581,8 @@ async function loadStatistics(silent = false) {
     data: {
       labels: d.hourly.map((h) => new Date(h.hour).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
       datasets: [
-        { label: 'Success', data: d.hourly.map((h) => h.success), backgroundColor: c.main, borderRadius: 4, maxBarThickness: 22 },
-        { label: 'Failed', data: d.hourly.map((h) => h.failed), backgroundColor: c.dim, borderRadius: 4, maxBarThickness: 22 }
+        { label: 'Berhasil', data: d.hourly.map((h) => h.success), backgroundColor: c.main, borderRadius: 4, maxBarThickness: 22 },
+        { label: 'Gagal', data: d.hourly.map((h) => h.failed), backgroundColor: c.dim, borderRadius: 4, maxBarThickness: 22 }
       ]
     }
   });
@@ -592,15 +592,15 @@ async function loadStatistics(silent = false) {
   doughnut('stats-weekday', WEEKDAYS, wd);
 
   const ep = $('[data-stats-endpoints]');
-  ep.innerHTML = d.top_endpoints.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Endpoint</th><th>Requests</th><th>Success</th><th>Avg</th><th>p95</th><th>Last used</th></tr></thead><tbody>
+  ep.innerHTML = d.top_endpoints.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Endpoint</th><th>Request</th><th>Berhasil</th><th>Rata-rata</th><th>p95</th><th>Terakhir dipakai</th></tr></thead><tbody>
     ${d.top_endpoints.map((x) => `<tr><td><b>${escapeHtml(x.name || x.slug)}</b><div class="dim mono" style="font-size:11.5px">${escapeHtml(x.slug)}</div></td>
       <td class="mono">${fmtNum(x.total)}</td><td>${x.total ? Math.round((x.success / x.total) * 100) : 0}%</td>
       <td class="mono">${fmtNum(x.avg_ms)} ms</td><td class="mono">${fmtNum(x.p95_ms)} ms</td><td class="muted">${timeAgo(x.last_used)}</td></tr>`).join('')}
-    </tbody></table></div>` : `<div class="empty">${icon('inbox')}No requests in this range yet. Try an endpoint in the Playground.</div>`;
-  $('[data-stats-keys]').innerHTML = barList(d.by_key, { label: (x) => `${escapeHtml(x.name)} <span class="dim mono">${escapeHtml(x.key_prefix)}…</span>`, value: (x) => x.total, sub: (x) => `${x.total ? Math.round((x.success / x.total) * 100) : 0}% success · ${escapeHtml(x.status)}` });
+    </tbody></table></div>` : `<div class="empty">${icon('inbox')}Belum ada request di rentang ini. Coba endpoint di Playground.</div>`;
+  $('[data-stats-keys]').innerHTML = barList(d.by_key, { label: (x) => `${escapeHtml(x.name)} <span class="dim mono">${escapeHtml(x.key_prefix)}…</span>`, value: (x) => x.total, sub: (x) => `${x.total ? Math.round((x.success / x.total) * 100) : 0}% berhasil · ${escapeHtml(x.status)}` });
   const srcTotal = d.by_source.reduce((a, x) => a + x.total, 0);
-  $('[data-stats-source]').innerHTML = barList(d.by_source, { label: (x) => (x.source === 'api_key' ? 'API key requests' : 'Dashboard playground'), value: (x) => x.total, total: srcTotal, sub: (x, tot) => `${tot ? Math.round((x.total / tot) * 100) : 0}% of requests` });
-  $('[data-stats-errors]').innerHTML = barList(d.errors, { label: (x) => `<span class="mono">${escapeHtml(x.error_code)}</span>`, value: (x) => x.total, sub: (x) => `last seen ${timeAgo(x.last_seen)}` });
+  $('[data-stats-source]').innerHTML = barList(d.by_source, { label: (x) => (x.source === 'api_key' ? 'Request via API key' : 'Playground dashboard'), value: (x) => x.total, total: srcTotal, sub: (x, tot) => `${tot ? Math.round((x.total / tot) * 100) : 0}% dari request` });
+  $('[data-stats-errors]').innerHTML = barList(d.errors, { label: (x) => `<span class="mono">${escapeHtml(x.error_code)}</span>`, value: (x) => x.total, sub: (x) => `terakhir terlihat ${timeAgo(x.last_seen)}` });
   icons($('[data-view-panel="statistics"]'));
   setUpdated();
   poll('statistics', loadStatistics, 30000);
@@ -614,14 +614,14 @@ function renderMaintenanceCard(m) {
   const on = m.enabled;
   const badge = $('[data-maint-state]');
   badge.className = `badge ${on ? 'badge-warn' : 'badge-ok'}`;
-  badge.innerHTML = `<span class="dot"></span>${on ? 'ON' : 'OFF'}`;
+  badge.innerHTML = `<span class="dot"></span>${on ? 'AKTIF' : 'NONAKTIF'}`;
   const btn = $('[data-maint-toggle]');
   btn.classList.toggle('btn-danger', !on);
   btn.classList.toggle('btn-primary', on);
-  btn.querySelector('span').textContent = on ? 'Disable maintenance' : 'Enable maintenance';
+  btn.querySelector('span').textContent = on ? 'Nonaktifkan pemeliharaan' : 'Aktifkan pemeliharaan';
   $('[data-maint-card]').classList.toggle('is-on', on);
   if (document.activeElement !== $('#maint-msg')) $('#maint-msg').value = m.message || '';
-  $('[data-maint-meta]').textContent = m.updated_at ? `Last changed ${timeAgo(m.updated_at)}${m.updated_by ? ` by ${m.updated_by}` : ''}` : '';
+  $('[data-maint-meta]').textContent = m.updated_at ? `Terakhir diubah ${timeAgo(m.updated_at)}${m.updated_by ? ` oleh ${m.updated_by}` : ''}` : '';
   applyMaintenance();
 }
 
@@ -632,16 +632,16 @@ async function loadAdmin(silent = false) {
   const d = r.data.data; const t = d.totals;
   renderMaintenanceCard(d.maintenance);
   const set = (k, v, sub) => { const el = $(`[data-a="${k}"]`); el.classList.remove('skeleton'); counter(el, v, !silent); $(`[data-a-sub="${k}"]`).textContent = sub; };
-  set('users', t.users, `${t.admins} admin · ${t.new_users_7d} new this week · ${t.github_users} via GitHub`);
-  set('active_api_keys', t.active_api_keys, `${fmtNum(t.api_keys)} keys total`);
-  set('requests_today', t.requests_today, `${fmtNum(t.requests)} all time · avg ${fmtNum(t.avg_ms_7d)} ms (7d)`);
-  set('active_endpoints', t.active_endpoints, `of ${t.endpoints} endpoints · ${t.active_sessions} active sessions`);
+  set('users', t.users, `${t.admins} admin · ${t.new_users_7d} baru minggu ini · ${t.github_users} via GitHub`);
+  set('active_api_keys', t.active_api_keys, `${fmtNum(t.api_keys)} total key`);
+  set('requests_today', t.requests_today, `${fmtNum(t.requests)} sepanjang waktu · rata-rata ${fmtNum(t.avg_ms_7d)} ms (7h)`);
+  set('active_endpoints', t.active_endpoints, `dari ${t.endpoints} endpoint · ${t.active_sessions} sesi aktif`);
   const c = chartColors();
   drawChart('admin-chart', {
     type: 'line',
     data: { labels: d.series.map((x) => shortDate(x.date)), datasets: [
-      { label: 'Success', data: d.series.map((x) => x.success), borderColor: c.main, backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2 },
-      { label: 'Failed', data: d.series.map((x) => x.failed), borderColor: c.dim, backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, borderDash: [4, 4] }
+      { label: 'Berhasil', data: d.series.map((x) => x.success), borderColor: c.main, backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2 },
+      { label: 'Gagal', data: d.series.map((x) => x.failed), borderColor: c.dim, backgroundColor: 'transparent', tension: 0.35, pointRadius: 0, borderWidth: 2, borderDash: [4, 4] }
     ] }
   });
   $('[data-admin-top]').innerHTML = barList(d.top_users, { label: (x) => `${escapeHtml(x.name)} <span class="dim">${x.username ? '@' + escapeHtml(x.username) : escapeHtml(x.email)}</span>`, value: (x) => x.total });
@@ -661,22 +661,22 @@ async function loadAdminUsers() {
   if (!r.ok) { wrap.innerHTML = `<div class="empty">${escapeHtml(errMsg(r))}</div>`; return; }
   const { items, pagination } = r.data.data;
   $('[data-admin-count]').textContent = `${fmtNum(pagination.total)} user${pagination.total === 1 ? '' : 's'}`;
-  wrap.innerHTML = items.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>User</th><th>Login</th><th>Role</th><th>Keys</th><th>Requests</th><th>Last active</th><th>Joined</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+  wrap.innerHTML = items.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Pengguna</th><th>Login</th><th>Peran</th><th>Key</th><th>Request</th><th>Terakhir aktif</th><th>Bergabung</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
     ${items.map((u) => `<tr data-uid="${u.id}" data-uname="${escapeHtml(u.name)}">
       <td><div style="display:flex;gap:10px;align-items:center;min-width:0"><div class="avatar" style="width:30px;height:30px;font-size:12px">${avatarHtml(u)}</div>
-        <div style="min-width:0"><b>${escapeHtml(u.name)}</b>${u.id === state.user.id ? ' <span class="badge badge-sm">You</span>' : ''}<div class="dim" style="font-size:12px">${u.username ? '@' + escapeHtml(u.username) + ' · ' : ''}${escapeHtml(u.email)}</div></div></div></td>
+        <div style="min-width:0"><b>${escapeHtml(u.name)}</b>${u.id === state.user.id ? ' <span class="badge badge-sm">Anda</span>' : ''}<div class="dim" style="font-size:12px">${u.username ? '@' + escapeHtml(u.username) + ' · ' : ''}${escapeHtml(u.email)}</div></div></div></td>
       <td class="muted" style="font-size:12.5px">${[u.has_password ? 'Password' : null, u.github_login ? 'GitHub' : null].filter(Boolean).join(' + ')}</td>
-      <td><select class="input input-sm" data-role ${u.id === state.user.id ? 'disabled title="You cannot change your own role"' : ''} aria-label="Role"><option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option></select></td>
+      <td><select class="input input-sm" data-role ${u.id === state.user.id ? 'disabled title="Anda tidak dapat mengubah peran sendiri"' : ''} aria-label="Peran"><option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option></select></td>
       <td class="mono">${fmtNum(u.api_keys)}</td><td class="mono">${fmtNum(u.requests)}</td>
       <td class="muted">${u.last_active ? timeAgo(u.last_active) : '—'}</td><td class="muted">${fmtDate(u.created_at, { timeStyle: undefined })}</td>
       <td><div style="display:flex;gap:6px;justify-content:flex-end">${u.id === state.user.id ? '' : `
-        <button class="btn btn-sm btn-ghost btn-icon" data-revoke-user title="Sign out everywhere" aria-label="Sign out everywhere">${icon('log-out')}</button>
-        <button class="btn btn-sm btn-ghost btn-icon btn-danger" data-delete-user title="Delete user" aria-label="Delete user">${icon('trash-2')}</button>`}</div></td>
-    </tr>`).join('')}</tbody></table></div>` : `<div class="empty">${icon('users')}No users match this filter.</div>`;
+        <button class="btn btn-sm btn-ghost btn-icon" data-revoke-user title="Keluarkan dari semua perangkat" aria-label="Keluarkan dari semua perangkat">${icon('log-out')}</button>
+        <button class="btn btn-sm btn-ghost btn-icon btn-danger" data-delete-user title="Hapus pengguna" aria-label="Hapus pengguna">${icon('trash-2')}</button>`}</div></td>
+    </tr>`).join('')}</tbody></table></div>` : `<div class="empty">${icon('users')}Tidak ada pengguna yang cocok dengan filter ini.</div>`;
   const pages = $('[data-admin-pages]');
-  pages.innerHTML = pagination.pages > 1 ? `<button class="btn btn-sm" data-apage="${pagination.page - 1}" ${pagination.page <= 1 ? 'disabled' : ''}>${icon('chevron-left')} Prev</button>
-    <span class="muted">Page ${pagination.page} of ${pagination.pages}</span>
-    <button class="btn btn-sm" data-apage="${pagination.page + 1}" ${pagination.page >= pagination.pages ? 'disabled' : ''}>Next ${icon('chevron-right')}</button>` : '';
+  pages.innerHTML = pagination.pages > 1 ? `<button class="btn btn-sm" data-apage="${pagination.page - 1}" ${pagination.page <= 1 ? 'disabled' : ''}>${icon('chevron-left')} Sebelumnya</button>
+    <span class="muted">Halaman ${pagination.page} dari ${pagination.pages}</span>
+    <button class="btn btn-sm" data-apage="${pagination.page + 1}" ${pagination.page >= pagination.pages ? 'disabled' : ''}>Berikutnya ${icon('chevron-right')}</button>` : '';
   icons(wrap); icons(pages);
 }
 
@@ -684,22 +684,22 @@ function bindAdmin() {
   $('[data-maint-toggle]').addEventListener('click', async (e) => {
     const enable = !state.maintenance?.enabled;
     const message = $('#maint-msg').value.trim() || undefined;
-    if (enable && !(await confirmModal({ title: 'Enable maintenance mode?', message: 'All non-admin users will immediately receive 503 MAINTENANCE_MODE on the API and dashboard until you disable it.', confirmText: 'Enable maintenance', danger: true }))) return;
-    const btn = e.currentTarget; setLoading(btn, true, enable ? 'Enabling…' : 'Disabling…');
+    if (enable && !(await confirmModal({ title: 'Aktifkan mode pemeliharaan?', message: 'Semua pengguna non-admin akan langsung menerima 503 MAINTENANCE_MODE di API dan dashboard sampai Anda menonaktifkannya.', confirmText: 'Aktifkan pemeliharaan', danger: true }))) return;
+    const btn = e.currentTarget; setLoading(btn, true, enable ? 'Mengaktifkan…' : 'Menonaktifkan…');
     const r = await api('/api/admin/maintenance', { method: 'PUT', body: { enabled: enable, message } });
     setLoading(btn, false);
     if (!r.ok) return toast(errMsg(r), 'error');
     renderMaintenanceCard(r.data.data.maintenance);
-    toast(enable ? 'Maintenance mode enabled' : 'Maintenance mode disabled — AYAKA API is live');
+    toast(enable ? 'Mode pemeliharaan diaktifkan' : 'Mode pemeliharaan dinonaktifkan — AYAKA API kembali aktif');
   });
   $('[data-maint-save]').addEventListener('click', async (e) => {
     const message = $('#maint-msg').value.trim();
-    if (message.length < 3) return toast('Message must be at least 3 characters', 'error');
-    const btn = e.currentTarget; setLoading(btn, true, 'Saving…');
+    if (message.length < 3) return toast('Pesan minimal 3 karakter', 'error');
+    const btn = e.currentTarget; setLoading(btn, true, 'Menyimpan…');
     const r = await api('/api/admin/maintenance', { method: 'PUT', body: { enabled: Boolean(state.maintenance?.enabled), message } });
     setLoading(btn, false);
     if (!r.ok) return toast(errMsg(r), 'error');
-    renderMaintenanceCard(r.data.data.maintenance); toast('Maintenance message saved');
+    renderMaintenanceCard(r.data.data.maintenance); toast('Pesan pemeliharaan disimpan');
   });
   $('[data-admin-filter]').addEventListener('submit', (e) => { e.preventDefault(); state.adminPage = 1; loadAdminUsers(); });
   $('[data-admin-pages]').addEventListener('click', (e) => { const b = e.target.closest('[data-apage]'); if (!b || b.disabled) return; state.adminPage = Number(b.dataset.apage); loadAdminUsers(); });
@@ -708,21 +708,21 @@ function bindAdmin() {
     const sel = e.target.closest('[data-role]'); if (!sel) return;
     const row = sel.closest('[data-uid]');
     const role = sel.value;
-    if (!(await confirmModal({ title: `Change role to ${role}?`, message: `${row.dataset.uname} will ${role === 'admin' ? 'get full administrator access, including maintenance mode.' : 'lose administrator access.'}`, confirmText: 'Change role', danger: role === 'admin' }))) { sel.value = role === 'admin' ? 'user' : 'admin'; return; }
+    if (!(await confirmModal({ title: `Ubah peran menjadi ${role}?`, message: `${row.dataset.uname} akan ${role === 'admin' ? 'mendapat akses administrator penuh, termasuk mode pemeliharaan.' : 'kehilangan akses administrator.'}`, confirmText: 'Ubah peran', danger: role === 'admin' }))) { sel.value = role === 'admin' ? 'user' : 'admin'; return; }
     const r = await api(`/api/admin/users/${row.dataset.uid}`, { method: 'PATCH', body: { role } });
     if (!r.ok) { sel.value = role === 'admin' ? 'user' : 'admin'; return toast(errMsg(r), 'error'); }
-    toast(`Role updated to ${role}`); loadAdmin(true);
+    toast(`Peran diubah menjadi ${role}`); loadAdmin(true);
   });
   users.addEventListener('click', async (e) => {
     const row = e.target.closest('[data-uid]'); if (!row) return;
     if (e.target.closest('[data-delete-user]')) {
-      if (!(await confirmModal({ title: 'Delete user?', message: `${row.dataset.uname}'s account, API keys, sessions and logs will be permanently deleted.`, confirmText: 'Delete user', danger: true, requireText: 'DELETE' }))) return;
+      if (!(await confirmModal({ title: 'Hapus pengguna?', message: `Akun, API key, sesi, dan log milik ${row.dataset.uname} akan dihapus permanen.`, confirmText: 'Hapus pengguna', danger: true, requireText: 'DELETE' }))) return;
       const r = await api(`/api/admin/users/${row.dataset.uid}`, { method: 'DELETE' });
-      r.ok ? toast('User deleted') : toast(errMsg(r), 'error');
+      r.ok ? toast('Pengguna dihapus') : toast(errMsg(r), 'error');
       loadAdminUsers(); loadAdmin(true);
     } else if (e.target.closest('[data-revoke-user]')) {
       const r = await api(`/api/admin/users/${row.dataset.uid}/revoke-sessions`, { method: 'POST' });
-      r.ok ? toast(`${r.data.data.sessions_revoked} session(s) signed out`) : toast(errMsg(r), 'error');
+      r.ok ? toast(`${r.data.data.sessions_revoked} sesi dikeluarkan`) : toast(errMsg(r), 'error');
     }
   });
 }
@@ -738,13 +738,13 @@ function loadProfile() {
   $('[data-avatar-preview]').innerHTML = avatarHtml(u);
   $('[data-bio-count]').textContent = `${f.bio.value.length} / 300`;
   $('[data-account]').innerHTML = `
-    <dt>User ID</dt><dd class="mono" style="font-size:12.5px">${escapeHtml(u.id)}</dd>
+    <dt>ID Pengguna</dt><dd class="mono" style="font-size:12.5px">${escapeHtml(u.id)}</dd>
     <dt>Username</dt><dd>${u.username ? '@' + escapeHtml(u.username) : '—'}</dd>
-    <dt>Role</dt><dd>${escapeHtml(u.role)}</dd>
-    <dt>Sign-in methods</dt><dd>${[u.has_password ? 'Email/username + password' : null, u.github_login ? `GitHub (@${escapeHtml(u.github_login)})` : null].filter(Boolean).join(', ')}</dd>
-    <dt>Email verified</dt><dd>${u.email_verified ? 'Yes' : 'No (email verification is not enabled on this server)'}</dd>
-    <dt>Member since</dt><dd>${fmtDate(u.created_at)}</dd>
-    <dt>API key system</dt><dd>AYAKASYNC</dd>`;
+    <dt>Peran</dt><dd>${escapeHtml(u.role)}</dd>
+    <dt>Metode masuk</dt><dd>${[u.has_password ? 'Email/username + password' : null, u.github_login ? `GitHub (@${escapeHtml(u.github_login)})` : null].filter(Boolean).join(', ')}</dd>
+    <dt>Email terverifikasi</dt><dd>${u.email_verified ? 'Ya' : 'Tidak (verifikasi email tidak diaktifkan di server ini)'}</dd>
+    <dt>Anggota sejak</dt><dd>${fmtDate(u.created_at)}</dd>
+    <dt>Sistem API key</dt><dd>AYAKASYNC</dd>`;
 }
 
 async function loadSettings() {
@@ -764,28 +764,28 @@ async function loadSettings() {
   if (!sessions.ok) { w.innerHTML = `<div class="empty">${escapeHtml(errMsg(sessions))}</div>`; return; }
   w.innerHTML = sessions.data.data.sessions.map((x) => `
     <div class="status-row" data-session="${x.id}">
-      <div style="min-width:0"><div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px" title="${escapeHtml(x.user_agent || '')}">${escapeHtml(describeUa(x.user_agent))} ${x.current ? '<span class="badge badge-ok" style="margin-left:6px"><span class="dot"></span>This device</span>' : ''}</div>
-      <div class="dim" style="font-size:12px">${escapeHtml(x.ip_address || '')} · active ${timeAgo(x.last_activity)} · expires ${fmtDate(x.expires_at, { timeStyle: undefined })}</div></div>
-      ${x.current ? '' : `<button class="btn btn-sm" data-revoke-session>Revoke</button>`}
+      <div style="min-width:0"><div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px" title="${escapeHtml(x.user_agent || '')}">${escapeHtml(describeUa(x.user_agent))} ${x.current ? '<span class="badge badge-ok" style="margin-left:6px"><span class="dot"></span>Perangkat ini</span>' : ''}</div>
+      <div class="dim" style="font-size:12px">${escapeHtml(x.ip_address || '')} · aktif ${timeAgo(x.last_activity)} · berakhir ${fmtDate(x.expires_at, { timeStyle: undefined })}</div></div>
+      ${x.current ? '' : `<button class="btn btn-sm" data-revoke-session>Cabut</button>`}
     </div>`).join('');
 }
 
 function renderSecurity() {
   const u = state.user;
   const pf = $('#password-form');
-  $('[data-pw-title]').textContent = u.has_password ? 'Change Password' : 'Set a Password';
+  $('[data-pw-title]').textContent = u.has_password ? 'Ubah Password' : 'Atur Password';
   $('[data-pw-note]').classList.toggle('hidden', u.has_password);
   $('[data-current-pw]').classList.toggle('hidden', !u.has_password);
   pf.current_password.required = u.has_password;
   const status = $('[data-gh-status]'); const action = $('[data-gh-action]');
   if (u.github_login) {
-    status.innerHTML = `Connected as <b>@${escapeHtml(u.github_login)}</b>`;
-    action.innerHTML = `<button class="btn btn-sm" data-gh-unlink ${u.has_password ? '' : 'disabled title="Set a password first"'}>${icon('unlink')} Disconnect</button>`;
+    status.innerHTML = `Terhubung sebagai <b>@${escapeHtml(u.github_login)}</b>`;
+    action.innerHTML = `<button class="btn btn-sm" data-gh-unlink ${u.has_password ? '' : 'disabled title="Atur password terlebih dahulu"'}>${icon('unlink')} Putuskan</button>`;
   } else if (state.providers.github) {
-    status.textContent = 'Not connected. Connect to log in with GitHub.';
-    action.innerHTML = `<a class="btn btn-sm btn-github" href="/api/auth/github?mode=link">${icon('github')} Connect</a>`;
+    status.textContent = 'Belum terhubung. Hubungkan untuk masuk dengan GitHub.';
+    action.innerHTML = `<a class="btn btn-sm btn-github" href="/api/auth/github?mode=link">${icon('github')} Hubungkan</a>`;
   } else {
-    status.textContent = 'GitHub login is not configured on this server (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET).';
+    status.textContent = 'Login GitHub belum dikonfigurasi di server ini (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET).';
     action.innerHTML = '';
   }
   icons(action);
@@ -794,8 +794,8 @@ function renderSecurity() {
 // Crops to a centred square and resizes to 256×256 in the browser before upload.
 function resizeAvatar(file) {
   return new Promise((resolve, reject) => {
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error('Choose a PNG, JPEG or WebP image'));
-    if (file.size > 10 * 1024 * 1024) return reject(new Error('Image is larger than 10 MB'));
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error('Pilih gambar PNG, JPEG, atau WebP'));
+    if (file.size > 10 * 1024 * 1024) return reject(new Error('Ukuran gambar lebih dari 10 MB'));
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -809,15 +809,15 @@ function resizeAvatar(file) {
       if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', 0.86);
       resolve(data);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('This image could not be read')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gambar ini tidak dapat dibaca')); };
     img.src = url;
   });
 }
 
 function describeUa(ua = '') {
   const b = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : /curl/i.test(ua) ? 'curl' : 'Browser';
-  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
-  return `${b} on ${os}`;
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'OS tidak dikenal';
+  return `${b} di ${os}`;
 }
 
 function fillTimezones() {
@@ -844,18 +844,18 @@ function bindAccount() {
     const f = e.currentTarget; const btn = f.querySelector('[type=submit]');
     const body = { name: f.name.value.trim(), email: f.email.value.trim(), username: f.username.value.trim() || null, bio: f.bio.value.trim() || null };
     if (body.email === state.user.email) delete body.email;
-    if (body.username && !/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/.test(body.username)) { f.username.classList.add('invalid'); return toast('Username must be 3-40 letters, numbers, spaces, "_", "." or "-"', 'error'); }
+    if (body.username && !/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/.test(body.username)) { f.username.classList.add('invalid'); return toast('Username harus 3-40 karakter berupa huruf, angka, spasi, "_", "." atau "-"', 'error'); }
     f.username.classList.remove('invalid');
     const typedUrl = f.avatar_url.value.trim();
     const currentHttps = state.user.avatar_url && /^https:/.test(state.user.avatar_url) ? state.user.avatar_url : '';
     if (state.pendingAvatar === null) body.remove_avatar = true;
     else if (state.pendingAvatar) body.avatar_data = state.pendingAvatar;
     else if (typedUrl !== currentHttps) { if (typedUrl) body.avatar_url = typedUrl; else body.remove_avatar = true; }
-    setLoading(btn, true, 'Saving…');
+    setLoading(btn, true, 'Menyimpan…');
     const r = await api('/api/auth/profile', { method: 'PATCH', body });
     setLoading(btn, false);
     if (!r.ok) return toast(errMsg(r), 'error');
-    state.user = r.data.data.user; renderUser(); loadProfile(); toast('Profile saved permanently');
+    state.user = r.data.data.user; renderUser(); loadProfile(); toast('Profil tersimpan permanen');
   });
   $('#pf-bio').addEventListener('input', (e) => { $('[data-bio-count]').textContent = `${e.target.value.length} / 300`; });
   $('[data-avatar-file]').addEventListener('change', async (e) => {
@@ -863,67 +863,67 @@ function bindAccount() {
     if (!file) return;
     try {
       state.pendingAvatar = await resizeAvatar(file);
-      $('[data-avatar-preview]').innerHTML = `<img src="${state.pendingAvatar}" alt="New profile photo">`;
+      $('[data-avatar-preview]').innerHTML = `<img src="${state.pendingAvatar}" alt="Foto profil baru">`;
       $('[data-avatar-preview]').classList.add('pop');
       setTimeout(() => $('[data-avatar-preview]').classList.remove('pop'), 500);
-      toast('Photo ready — click "Save profile" to keep it');
+      toast('Foto siap — klik "Simpan profil" untuk menyimpannya');
     } catch (err) { toast(err.message, 'error'); }
   });
   $('[data-avatar-remove]').addEventListener('click', () => {
     state.pendingAvatar = null; $('#profile-form').avatar_url.value = '';
     $('[data-avatar-preview]').innerHTML = avatarHtml({ name: state.user.name });
-    toast('Photo will be removed when you save');
+    toast('Foto akan dihapus saat Anda menyimpan');
   });
   $('[data-gh-action]').addEventListener('click', async (e) => {
     if (!e.target.closest('[data-gh-unlink]')) return;
-    if (!(await confirmModal({ title: 'Disconnect GitHub?', message: 'You will no longer be able to log in with GitHub until you connect it again.', confirmText: 'Disconnect' }))) return;
+    if (!(await confirmModal({ title: 'Putuskan GitHub?', message: 'Anda tidak bisa lagi masuk dengan GitHub sampai menghubungkannya kembali.', confirmText: 'Putuskan' }))) return;
     const r = await api('/api/auth/github', { method: 'DELETE' });
     if (!r.ok) return toast(errMsg(r), 'error');
-    state.user = r.data.data.user; renderSecurity(); toast('GitHub disconnected');
+    state.user = r.data.data.user; renderSecurity(); toast('GitHub diputuskan');
   });
   $('#prefs-form').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.currentTarget;
-    await saveSettings({ theme: f.theme.value, timezone: f.timezone.value, notification_enabled: f.notification_enabled.checked }, 'Preferences saved');
+    await saveSettings({ theme: f.theme.value, timezone: f.timezone.value, notification_enabled: f.notification_enabled.checked }, 'Preferensi disimpan');
   });
   $('#key-settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = e.currentTarget.default_key_expiry_days.value;
-    if (await saveSettings({ default_key_expiry_days: v ? Number(v) : null }, 'API key settings saved')) $('#create-key-form').expires.value = v;
+    if (await saveSettings({ default_key_expiry_days: v ? Number(v) : null }, 'Pengaturan API key disimpan')) $('#create-key-form').expires.value = v;
   });
   $('#password-form').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.currentTarget;
-    if (f.new_password.value !== f.confirm.value) return toast('New passwords do not match', 'error');
-    const btn = f.querySelector('[type=submit]'); setLoading(btn, true, 'Updating…');
+    if (f.new_password.value !== f.confirm.value) return toast('Konfirmasi password baru tidak cocok', 'error');
+    const btn = f.querySelector('[type=submit]'); setLoading(btn, true, 'Memperbarui…');
     const r = await api('/api/auth/change-password', { method: 'POST', body: { current_password: f.current_password.value || undefined, new_password: f.new_password.value } });
     setLoading(btn, false);
     if (!r.ok) return toast(errMsg(r), 'error');
     f.reset();
     if (r.data.data.password_set) state.user = { ...state.user, has_password: true };
-    toast(`${r.data.data.password_set ? 'Password set' : 'Password updated'} · ${r.data.data.other_sessions_revoked} other session(s) signed out`); loadSettings();
+    toast(`${r.data.data.password_set ? 'Password diatur' : 'Password diperbarui'} · ${r.data.data.other_sessions_revoked} sesi lain dikeluarkan`); loadSettings();
   });
   $('[data-sessions]').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-revoke-session]'); if (!b) return;
     const id = b.closest('[data-session]').dataset.session;
     const r = await api(`/api/auth/sessions/${id}`, { method: 'DELETE' });
-    r.ok ? toast('Session revoked') : toast(errMsg(r), 'error');
+    r.ok ? toast('Sesi dicabut') : toast(errMsg(r), 'error');
     loadSettings();
   });
   $('[data-logout-all]').addEventListener('click', async () => {
-    if (!(await confirmModal({ title: 'Log out of all devices?', message: 'Every session, including this one, will be signed out.', confirmText: 'Logout all', danger: true }))) return;
+    if (!(await confirmModal({ title: 'Keluar dari semua perangkat?', message: 'Semua sesi, termasuk sesi ini, akan dikeluarkan.', confirmText: 'Keluar semua', danger: true }))) return;
     const r = await api('/api/auth/logout-all', { method: 'POST' });
     if (!r.ok) return toast(errMsg(r), 'error');
     location.replace('/login.html');
   });
   $('[data-delete-account]').addEventListener('click', () => {
     const needPw = state.user.has_password;
-    const m = openModal(`<h3>Delete account</h3><p class="muted">This permanently deletes your account, API keys and logs. This cannot be undone.</p>
+    const m = openModal(`<h3>Hapus akun</h3><p class="muted">Tindakan ini menghapus permanen akun, API key, dan log Anda. Tidak dapat dibatalkan.</p>
       <form data-f style="margin-top:14px">${needPw ? '<div class="field"><label>Password</label><input class="input" type="password" name="pw" required autocomplete="current-password"></div>' : ''}
-      <div class="field"><label>Type <b>DELETE</b> to confirm</label><input class="input" name="confirm" autocomplete="off" required></div>
-      <div class="modal-actions"><button type="button" class="btn" data-c>Cancel</button><button class="btn btn-danger" type="submit">Delete account</button></div></form>`);
+      <div class="field"><label>Ketik <b>DELETE</b> untuk konfirmasi</label><input class="input" name="confirm" autocomplete="off" required></div>
+      <div class="modal-actions"><button type="button" class="btn" data-c>Batal</button><button class="btn btn-danger" type="submit">Hapus akun</button></div></form>`);
     m.el.querySelector('[data-c]').onclick = () => m.close();
     m.el.querySelector('[data-f]').onsubmit = async (ev) => {
       ev.preventDefault();
-      if (ev.target.confirm.value !== 'DELETE') return toast('Type DELETE to confirm', 'error');
+      if (ev.target.confirm.value !== 'DELETE') return toast('Ketik DELETE untuk konfirmasi', 'error');
       const r = await api('/api/auth/account', { method: 'DELETE', body: { password: ev.target.pw?.value, confirm: ev.target.confirm.value } });
       if (!r.ok) return toast(errMsg(r), 'error');
       try { localStorage.removeItem(USER_CACHE); } catch { /* ignore */ }
@@ -983,8 +983,8 @@ function bindShell() {
   const collapseBtn = $('[data-collapse]');
   const setCollapsed = (c) => {
     app.classList.toggle('collapsed', c);
-    collapseBtn.innerHTML = `<i data-lucide="${c ? 'panel-left-open' : 'panel-left-close'}"></i><span class="side-text">${c ? 'Expand' : 'Collapse'}</span>`;
-    collapseBtn.title = c ? 'Expand sidebar' : 'Collapse sidebar';
+    collapseBtn.innerHTML = `<i data-lucide="${c ? 'panel-left-open' : 'panel-left-close'}"></i><span class="side-text">${c ? 'Perluas' : 'Ciutkan'}</span>`;
+    collapseBtn.title = c ? 'Perluas sidebar' : 'Ciutkan sidebar';
     icons(collapseBtn);
     try { localStorage.setItem('ayaka-sidebar', c ? '1' : '0'); } catch { /* ignore */ }
   };
@@ -1014,7 +1014,7 @@ function bindShell() {
   });
   document.addEventListener('click', async (e) => {
     if (!e.target.closest('[data-logout]')) return;
-    if (!(await confirmModal({ title: 'Log out?', message: 'You will be signed out of this device.', confirmText: 'Logout' }))) return;
+    if (!(await confirmModal({ title: 'Keluar?', message: 'Anda akan dikeluarkan dari perangkat ini.', confirmText: 'Keluar' }))) return;
     await api('/api/auth/logout', { method: 'POST' });
     try { localStorage.removeItem(USER_CACHE); } catch { /* ignore */ }
     location.replace('/login.html');
@@ -1032,7 +1032,7 @@ function bindShell() {
   }
   document.fonts?.ready.then(() => syncIndicators());
   $('.side-nav').addEventListener('scroll', () => syncIndicators(), { passive: true });
-  $('[data-copy-base]')?.addEventListener('click', () => copyText(state.meta.base_url, 'Base URL copied'));
+  $('[data-copy-base]')?.addEventListener('click', () => copyText(state.meta.base_url, 'Base URL disalin'));
   $('[data-usage-days]').addEventListener('change', () => loadUsage());
   window.addEventListener('hashchange', () => {
     const v = location.hash.slice(1).split('/')[0];
@@ -1055,21 +1055,21 @@ function paintCachedUser() {
   // instant, flicker-free header from the last known profile (verified right after)
   try {
     const c = JSON.parse(localStorage.getItem(USER_CACHE) || 'null');
-    if (c?.name) { $('[data-avatar]').innerHTML = avatarHtml(c); $('[data-greeting]').textContent = `Welcome, ${c.name.split(' ')[0]}`; }
+    if (c?.name) { $('[data-avatar]').innerHTML = avatarHtml(c); $('[data-greeting]').textContent = `Selamat datang, ${c.name.split(' ')[0]}`; }
   } catch { /* ignore */ }
 }
 
 function showOAuthResult() {
   const p = new URLSearchParams(location.search);
   const msgs = {
-    GITHUB_IN_USE: 'This GitHub account is already connected to another AYAKA account.',
-    GITHUB_NOT_CONFIGURED: 'GitHub login is not configured on this server.',
-    GITHUB_ACCESS_DENIED: 'GitHub authorization was cancelled.',
-    GITHUB_STATE_INVALID: 'The GitHub request expired. Please try again.'
+    GITHUB_IN_USE: 'Akun GitHub ini sudah terhubung ke akun AYAKA lain.',
+    GITHUB_NOT_CONFIGURED: 'Login GitHub belum dikonfigurasi di server ini.',
+    GITHUB_ACCESS_DENIED: 'Otorisasi GitHub dibatalkan.',
+    GITHUB_STATE_INVALID: 'Permintaan GitHub kedaluwarsa. Silakan coba lagi.'
   };
-  if (p.get('github') === 'connected') toast('GitHub connected');
-  if (p.get('welcome') === 'github') toast('Account created with GitHub — generate your first API key');
-  if (p.get('github_error')) toast(msgs[p.get('github_error')] || 'GitHub could not be connected', 'error', 6000);
+  if (p.get('github') === 'connected') toast('GitHub terhubung');
+  if (p.get('welcome') === 'github') toast('Akun dibuat dengan GitHub — buat API key pertama Anda');
+  if (p.get('github_error')) toast(msgs[p.get('github_error')] || 'GitHub tidak dapat dihubungkan', 'error', 6000);
   if ([...p.keys()].length) history.replaceState(null, '', location.pathname + location.hash);
 }
 
@@ -1078,7 +1078,7 @@ async function boot() {
   const user = await verifySession();
   if (!user) {
     if (user === undefined) {
-      $('#auth-gate').innerHTML = `<div class="empty">${icon('server-crash')}The server could not verify your session. <button class="btn btn-sm" style="margin-top:12px" data-retry>Retry</button></div>`;
+      $('#auth-gate').innerHTML = `<div class="empty">${icon('server-crash')}Server tidak dapat memverifikasi sesi Anda. <button class="btn btn-sm" style="margin-top:12px" data-retry>Coba lagi</button></div>`;
       $('#auth-gate [data-retry]').addEventListener('click', () => location.reload());
     }
     icons($('#auth-gate'));
@@ -1117,12 +1117,12 @@ async function boot() {
     if (document.visibilityState !== 'visible') return;
     const before = state.maintenance?.enabled;
     const u = await verifySession();
-    if (u === null) { notify('Your session has ended', 'error'); return; }
+    if (u === null) { notify('Sesi Anda telah berakhir', 'error'); return; }
     if (u) {
       const roleChanged = u.role !== state.user.role;
       state.user = { ...state.user, ...u };
       if (roleChanged) { renderUser(); if (state.view === 'admin' && u.role !== 'admin') go('overview'); }
-      if (before !== state.maintenance?.enabled) { applyMaintenance(); if (state.user.role === 'admin' && state.maintenance?.enabled) notify('Maintenance mode is ON'); }
+      if (before !== state.maintenance?.enabled) { applyMaintenance(); if (state.user.role === 'admin' && state.maintenance?.enabled) notify('Mode pemeliharaan AKTIF'); }
     }
   }, 30000);
 }

@@ -32,8 +32,8 @@ export const tiktokOEmbed = {
   async user(url) {
     const resolved = await canonical(url);
     const m = new URL(resolved).pathname.match(/^\/@([A-Za-z0-9._]{1,40})\/?$/);
-    if (!m) throw new ApiError(400, 'INVALID_URL', 'Provide a TikTok profile URL like https://www.tiktok.com/@username');
-    const o = await fetchOEmbed('https://www.tiktok.com/oembed', `https://www.tiktok.com/@${m[1]}`, { allowedDomains: ['tiktok.com'], notFoundMessage: 'The TikTok account was not found or is private' });
+    if (!m) throw new ApiError(400, 'INVALID_URL', 'Masukkan URL profil TikTok seperti https://www.tiktok.com/@username');
+    const o = await fetchOEmbed('https://www.tiktok.com/oembed', `https://www.tiktok.com/@${m[1]}`, { allowedDomains: ['tiktok.com'], notFoundMessage: 'Akun TikTok tidak ditemukan atau bersifat privat' });
     return {
       platform: 'tiktok', source_url: url, username: m[1],
       display_name: o.author_name ?? o.title ?? null,

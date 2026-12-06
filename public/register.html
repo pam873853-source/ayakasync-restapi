@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Register — AYAKA API</title>
+  <title>Daftar — AYAKA API</title>
   <meta name="theme-color" content="#080808">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
@@ -21,40 +21,40 @@
     <aside class="auth-side">
       <a href="/" class="logo"><span class="logo-mark">A</span>AYAKA API</a>
       <div>
-        <h2 class="reveal">Create your developer account in seconds.</h2>
-        <p class="muted reveal" style="margin-top:14px;max-width:420px;--d:80ms">Secure accounts with bcrypt password hashing, HTTP-only session cookies and brute-force protection.</p>
+        <h2 class="reveal">Buat akun developer Anda dalam hitungan detik.</h2>
+        <p class="muted reveal" style="margin-top:14px;max-width:420px;--d:80ms">Akun aman dengan hash password bcrypt, cookie sesi HTTP-only, dan perlindungan dari serangan brute-force.</p>
       </div>
       <p class="dim" style="font-size:13px">© <span data-year></span> AYAKA API · AYAKASYNC</p>
     </aside>
     <main class="auth-main">
       <div class="auth-card reveal">
         <a href="/" class="logo" style="margin-bottom:28px;display:inline-flex"><span class="logo-mark">A</span>AYAKA API</a>
-        <h1>Create account</h1>
-        <p class="sub">Get your first AYAKASYNC API key in under a minute.</p>
+        <h1>Buat akun</h1>
+        <p class="sub">Dapatkan API key AYAKASYNC pertama Anda dalam waktu kurang dari satu menit.</p>
         <div class="notice hidden" data-oauth-error role="alert"></div>
-        <a class="btn btn-lg btn-github" style="width:100%" href="/api/auth/github" data-github-btn><i data-lucide="github"></i> Sign up with GitHub</a>
-        <p class="input-hint hidden" data-github-hint style="text-align:center;margin-top:8px">GitHub login is not configured on this server yet.</p>
-        <div class="or-divider"><span>or</span></div>
+        <a class="btn btn-lg btn-github" style="width:100%" href="/api/auth/github" data-github-btn><i data-lucide="github"></i> Daftar dengan GitHub</a>
+        <p class="input-hint hidden" data-github-hint style="text-align:center;margin-top:8px">Login GitHub belum dikonfigurasi di server ini.</p>
+        <div class="or-divider"><span>atau</span></div>
         <form id="register-form" novalidate>
-        <div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="80"></div>
-        <div class="field"><label for="username">Username <span class="dim">(optional)</span></label><input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. olpi.store"></div>
+        <div class="field"><label for="name">Nama lengkap</label><input class="input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="80"></div>
+        <div class="field"><label for="username">Username <span class="dim">(opsional)</span></label><input class="input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="mis. olpi.store"></div>
         <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
         <div class="field">
           <label for="password">Password</label>
           <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
-          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
-          <div class="strength"><i data-strength></i></div><span class="input-hint">At least 8 characters with letters and numbers.</span>
+          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Tampilkan password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
+          <div class="strength"><i data-strength></i></div><span class="input-hint">Minimal 8 karakter, berisi huruf dan angka.</span>
         </div>
         <div class="field">
-          <label for="confirm">Confirm password</label>
+          <label for="confirm">Konfirmasi password</label>
           <div class="pw-wrap"><input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
-          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="confirm"><i data-lucide="eye"></i></button></div>
+          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Tampilkan password" data-pw-toggle="confirm"><i data-lucide="eye"></i></button></div>
         </div>
-        <div class="turnstile-box hidden" data-turnstile aria-label="Security check"></div>
+        <div class="turnstile-box hidden" data-turnstile aria-label="Verifikasi keamanan"></div>
         <p class="input-error" data-form-error></p>
-        <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Create account</button>
+        <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Buat akun</button>
         </form>
-        <p class="auth-alt">Already registered? <a href="/login.html">Log in</a></p>
+        <p class="auth-alt">Sudah punya akun? <a href="/login.html">Masuk</a></p>
       </div>
     </main>
   </div>

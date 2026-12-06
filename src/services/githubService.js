@@ -61,26 +61,26 @@ async function ghFetch(url, options = {}) {
     const body = await res.json().catch(() => null);
     return { ok: res.ok, status: res.status, body };
   } catch {
-    throw new ApiError(502, 'GITHUB_UNAVAILABLE', 'Could not reach GitHub. Please try again.');
+    throw new ApiError(502, 'GITHUB_UNAVAILABLE', 'Tidak dapat menghubungi GitHub. Silakan coba lagi.');
   } finally { clearTimeout(t); }
 }
 
 // Exchanges the authorization code and returns the verified GitHub profile.
 export async function fetchGithubProfile(code) {
-  if (!code || typeof code !== 'string' || code.length > 200) throw new ApiError(400, 'GITHUB_CODE_MISSING', 'GitHub did not return an authorization code');
+  if (!code || typeof code !== 'string' || code.length > 200) throw new ApiError(400, 'GITHUB_CODE_MISSING', 'GitHub tidak mengembalikan kode otorisasi');
   const tok = await ghFetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ client_id: config.github.clientId, client_secret: config.github.clientSecret, code, redirect_uri: githubCallbackUrl() })
   });
   const accessToken = tok.body?.access_token;
-  if (!tok.ok || !accessToken) throw new ApiError(400, 'GITHUB_EXCHANGE_FAILED', 'GitHub sign-in could not be completed');
+  if (!tok.ok || !accessToken) throw new ApiError(400, 'GITHUB_EXCHANGE_FAILED', 'Login GitHub tidak dapat diselesaikan');
   const auth = { Authorization: `Bearer ${accessToken}`, 'X-GitHub-Api-Version': '2022-11-28' };
   const [userRes, emailRes] = await Promise.all([
     ghFetch('https://api.github.com/user', { headers: auth }),
     ghFetch('https://api.github.com/user/emails', { headers: auth })
   ]);
-  if (!userRes.ok || !userRes.body?.id) throw new ApiError(400, 'GITHUB_PROFILE_FAILED', 'Could not read your GitHub profile');
+  if (!userRes.ok || !userRes.body?.id) throw new ApiError(400, 'GITHUB_PROFILE_FAILED', 'Tidak dapat membaca profil GitHub Anda');
   const emails = Array.isArray(emailRes.body) ? emailRes.body : [];
   const primary = emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified);
   // The access token is used only here and is never stored.
@@ -116,8 +116,8 @@ export async function completeGithubAuth(gh, { mode, currentUser, maintenance },
     const byGithub = await client.query(`SELECT ${USER_COLUMNS} FROM users WHERE github_id = $1`, [gh.id]);
 
     if (mode === 'link') {
-      if (!currentUser) throw new ApiError(401, 'UNAUTHORIZED', 'Please log in before connecting GitHub');
-      if (byGithub.rowCount && byGithub.rows[0].id !== currentUser.id) throw new ApiError(409, 'GITHUB_IN_USE', 'This GitHub account is already connected to another AYAKA account');
+      if (!currentUser) throw new ApiError(401, 'UNAUTHORIZED', 'Silakan masuk sebelum menghubungkan GitHub');
+      if (byGithub.rowCount && byGithub.rows[0].id !== currentUser.id) throw new ApiError(409, 'GITHUB_IN_USE', 'Akun GitHub ini sudah terhubung ke akun AYAKA lain');
       const r = await client.query(`UPDATE users SET github_id = $1, github_login = $2 WHERE id = $3 RETURNING ${USER_COLUMNS}`, [gh.id, gh.login, currentUser.id]);
       return { user: publicUser(r.rows[0]), session: null, linked: true };
     }
@@ -131,10 +131,10 @@ export async function completeGithubAuth(gh, { mode, currentUser, maintenance },
     }
 
     if (maintenance?.enabled) throw new ApiError(503, 'MAINTENANCE_MODE', maintenance.message);
-    if (!gh.email) throw new ApiError(400, 'GITHUB_EMAIL_REQUIRED', 'Your GitHub account has no verified email address');
+    if (!gh.email) throw new ApiError(400, 'GITHUB_EMAIL_REQUIRED', 'Akun GitHub Anda tidak memiliki alamat email yang terverifikasi');
     const byEmail = await client.query('SELECT id FROM users WHERE email = $1', [gh.email]);
     // Never auto-link by email (prevents account takeover). The owner can link from Settings after logging in.
-    if (byEmail.rowCount) throw new ApiError(409, 'GITHUB_EMAIL_EXISTS', 'An account with this email already exists. Log in with your password, then connect GitHub in Settings.');
+    if (byEmail.rowCount) throw new ApiError(409, 'GITHUB_EMAIL_EXISTS', 'Akun dengan email ini sudah ada. Masuk dengan password Anda, lalu hubungkan GitHub di Pengaturan.');
 
     const username = await uniqueUsername(client, gh.login);
     const r = await client.query(
@@ -150,9 +150,9 @@ export async function completeGithubAuth(gh, { mode, currentUser, maintenance },
 
 export async function unlinkGithub(userId) {
   const r = await query('SELECT password_hash, github_id FROM users WHERE id = $1', [userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
-  if (!r.rows[0].github_id) throw new ApiError(400, 'GITHUB_NOT_CONNECTED', 'GitHub is not connected to this account');
-  if (!r.rows[0].password_hash) throw new ApiError(400, 'PASSWORD_REQUIRED', 'Set a password before disconnecting GitHub, otherwise you could not log in again');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
+  if (!r.rows[0].github_id) throw new ApiError(400, 'GITHUB_NOT_CONNECTED', 'GitHub tidak terhubung ke akun ini');
+  if (!r.rows[0].password_hash) throw new ApiError(400, 'PASSWORD_REQUIRED', 'Atur password sebelum memutuskan GitHub, jika tidak Anda tidak akan bisa masuk lagi');
   const u = await query(`UPDATE users SET github_id = NULL, github_login = NULL WHERE id = $1 RETURNING ${USER_COLUMNS}`, [userId]);
   return publicUser(u.rows[0]);
 }

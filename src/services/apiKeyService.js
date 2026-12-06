@@ -22,7 +22,7 @@ export async function createKey(userId, { name, expires_in_days }) {
   let expiresAt = null;
   if (expires_in_days !== undefined && expires_in_days !== null && expires_in_days !== '') {
     const days = Number(expires_in_days);
-    if (!Number.isInteger(days) || days < 1 || days > 3650) throw new ApiError(400, 'INVALID_EXPIRY', 'expires_in_days must be an integer between 1 and 3650');
+    if (!Number.isInteger(days) || days < 1 || days > 3650) throw new ApiError(400, 'INVALID_EXPIRY', 'expires_in_days harus bilangan bulat antara 1 dan 3650');
     expiresAt = new Date(Date.now() + days * 86400000);
   }
   const { key, prefix, hash } = generateApiKey();
@@ -30,7 +30,7 @@ export async function createKey(userId, { name, expires_in_days }) {
     // lock the user row so concurrent requests cannot exceed the key limit
     await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
     const c = await client.query(`SELECT COUNT(*) FROM api_keys WHERE user_id = $1 AND status <> 'revoked'`, [userId]);
-    if (Number(c.rows[0].count) >= config.maxKeysPerUser) throw new ApiError(403, 'KEY_LIMIT_REACHED', `You can have at most ${config.maxKeysPerUser} active or inactive API keys`);
+    if (Number(c.rows[0].count) >= config.maxKeysPerUser) throw new ApiError(403, 'KEY_LIMIT_REACHED', `Anda maksimal dapat memiliki ${config.maxKeysPerUser} API key aktif atau nonaktif`);
     const r = await client.query(
       `INSERT INTO api_keys (user_id, name, key_prefix, key_hash, expires_at) VALUES ($1,$2,$3,$4,$5) RETURNING ${COLUMNS}`,
       [userId, cleanName, prefix, hash, expiresAt]);
@@ -42,7 +42,7 @@ export async function createKey(userId, { name, expires_in_days }) {
 async function ownedKey(userId, id) {
   requireUuid(id, 'API key id');
   const r = await query(`SELECT ${COLUMNS} FROM api_keys WHERE id = $1 AND user_id = $2`, [id, userId]);
-  if (!r.rowCount) throw new ApiError(404, 'KEY_NOT_FOUND', 'API key not found');
+  if (!r.rowCount) throw new ApiError(404, 'KEY_NOT_FOUND', 'API key tidak ditemukan');
   return r.rows[0];
 }
 
@@ -51,11 +51,11 @@ export async function updateKey(userId, id, { name, status }) {
   const fields = []; const values = [];
   if (name !== undefined) { values.push(validateKeyName(name)); fields.push(`name = $${values.length}`); }
   if (status !== undefined) {
-    if (!['active', 'inactive'].includes(status)) throw new ApiError(400, 'INVALID_STATUS', 'status must be active or inactive');
-    if (k.status === 'revoked') throw new ApiError(403, 'KEY_REVOKED', 'Revoked keys cannot be re-activated');
+    if (!['active', 'inactive'].includes(status)) throw new ApiError(400, 'INVALID_STATUS', 'status harus active atau inactive');
+    if (k.status === 'revoked') throw new ApiError(403, 'KEY_REVOKED', 'Key yang sudah dicabut tidak dapat diaktifkan kembali');
     values.push(status); fields.push(`status = $${values.length}`);
   }
-  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'No fields were provided');
+  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'Tidak ada data yang dikirim');
   values.push(id, userId);
   const r = await query(`UPDATE api_keys SET ${fields.join(', ')} WHERE id = $${values.length - 1} AND user_id = $${values.length} RETURNING ${COLUMNS}`, values);
   return present(r.rows[0]);
@@ -63,7 +63,7 @@ export async function updateKey(userId, id, { name, status }) {
 
 export async function revokeKey(userId, id) {
   const k = await ownedKey(userId, id);
-  if (k.status === 'revoked') throw new ApiError(400, 'KEY_REVOKED', 'This API key is already revoked');
+  if (k.status === 'revoked') throw new ApiError(400, 'KEY_REVOKED', 'API key ini sudah dicabut');
   const r = await query(`UPDATE api_keys SET status = 'revoked', revoked_at = NOW() WHERE id = $1 AND user_id = $2 RETURNING ${COLUMNS}`, [id, userId]);
   return present(r.rows[0]);
 }

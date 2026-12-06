@@ -14,11 +14,11 @@ export async function updateSettings(userId, body) {
   await getSettings(userId);
   const fields = []; const values = [];
   if (body.theme !== undefined) {
-    if (!['system', 'dark', 'light'].includes(body.theme)) throw new ApiError(400, 'INVALID_THEME', 'theme must be system, dark or light');
+    if (!['system', 'dark', 'light'].includes(body.theme)) throw new ApiError(400, 'INVALID_THEME', 'theme harus system, dark, atau light');
     values.push(body.theme); fields.push(`theme = $${values.length}`);
   }
   if (body.timezone !== undefined) {
-    if (typeof body.timezone !== 'string' || body.timezone.length > 64 || !isValidTimezone(body.timezone)) throw new ApiError(400, 'INVALID_TIMEZONE', 'Unknown timezone');
+    if (typeof body.timezone !== 'string' || body.timezone.length > 64 || !isValidTimezone(body.timezone)) throw new ApiError(400, 'INVALID_TIMEZONE', 'Zona waktu tidak dikenal');
     values.push(body.timezone); fields.push(`timezone = $${values.length}`);
   }
   if (body.notification_enabled !== undefined) {
@@ -26,10 +26,10 @@ export async function updateSettings(userId, body) {
   }
   if (body.default_key_expiry_days !== undefined) {
     const v = body.default_key_expiry_days === null || body.default_key_expiry_days === '' ? null : Number(body.default_key_expiry_days);
-    if (v !== null && (!Number.isInteger(v) || v < 1 || v > 3650)) throw new ApiError(400, 'INVALID_EXPIRY', 'default_key_expiry_days must be 1-3650 or empty');
+    if (v !== null && (!Number.isInteger(v) || v < 1 || v > 3650)) throw new ApiError(400, 'INVALID_EXPIRY', 'default_key_expiry_days harus 1-3650 atau kosong');
     values.push(v); fields.push(`default_key_expiry_days = $${values.length}`);
   }
-  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'No settings were provided');
+  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'Tidak ada pengaturan yang dikirim');
   values.push(userId);
   const r = await query(`UPDATE user_settings SET ${fields.join(', ')} WHERE user_id = $${values.length} RETURNING ${COLS}`, values);
   return r.rows[0];

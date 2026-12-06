@@ -6,15 +6,15 @@ const handler = (code, message) => (req, res) => res.status(429).json(errorBody(
 
 export const globalLimiter = rateLimit({
   windowMs: 60_000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false,
-  handler: handler('RATE_LIMIT_EXCEEDED', 'Too many requests, please slow down')
+  handler: handler('RATE_LIMIT_EXCEEDED', 'Terlalu banyak request, mohon perlambat')
 });
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60_000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false,
-  handler: handler('TOO_MANY_ATTEMPTS', 'Too many authentication attempts. Try again later.')
+  handler: handler('TOO_MANY_ATTEMPTS', 'Terlalu banyak percobaan autentikasi. Coba lagi nanti.')
 });
 
 export const resetLimiter = rateLimit({
   windowMs: 60 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false,
-  handler: handler('TOO_MANY_ATTEMPTS', 'Too many password reset requests. Try again later.')
+  handler: handler('TOO_MANY_ATTEMPTS', 'Terlalu banyak permintaan reset password. Coba lagi nanti.')
 });

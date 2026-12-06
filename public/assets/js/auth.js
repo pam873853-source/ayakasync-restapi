@@ -18,7 +18,7 @@ function bindPasswordUi() {
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
-      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
       icons(btn);
     });
   });
@@ -47,14 +47,14 @@ function safeNext() {
 }
 
 const OAUTH_ERRORS = {
-  GITHUB_NOT_CONFIGURED: 'GitHub login is not configured on this server yet.',
-  GITHUB_STATE_INVALID: 'The GitHub login session expired or was invalid. Please try again.',
-  GITHUB_ACCESS_DENIED: 'GitHub authorization was cancelled.',
-  GITHUB_EMAIL_EXISTS: 'An account with your GitHub email already exists. Log in with your password, then connect GitHub in Settings.',
-  GITHUB_EMAIL_REQUIRED: 'Your GitHub account has no verified email address.',
-  GITHUB_IN_USE: 'This GitHub account is already connected to another AYAKA account.',
-  GITHUB_UNAVAILABLE: 'GitHub could not be reached. Please try again.',
-  MAINTENANCE_MODE: 'AYAKA API is under maintenance. Only administrators can log in right now.'
+  GITHUB_NOT_CONFIGURED: 'Login GitHub belum dikonfigurasi di server ini.',
+  GITHUB_STATE_INVALID: 'Sesi login GitHub kedaluwarsa atau tidak valid. Silakan coba lagi.',
+  GITHUB_ACCESS_DENIED: 'Otorisasi GitHub dibatalkan.',
+  GITHUB_EMAIL_EXISTS: 'Akun dengan email GitHub Anda sudah ada. Masuk dengan password Anda, lalu hubungkan GitHub di Pengaturan.',
+  GITHUB_EMAIL_REQUIRED: 'Akun GitHub Anda tidak memiliki alamat email yang terverifikasi.',
+  GITHUB_IN_USE: 'Akun GitHub ini sudah terhubung ke akun AYAKA lain.',
+  GITHUB_UNAVAILABLE: 'GitHub tidak dapat dihubungi. Silakan coba lagi.',
+  MAINTENANCE_MODE: 'AYAKA API sedang dalam pemeliharaan. Saat ini hanya administrator yang dapat masuk.'
 };
 
 // Public auth providers (GitHub, Cloudflare Turnstile, maintenance), fetched once per page.
@@ -91,6 +91,7 @@ function renderTurnstile() {
     sitekey: captcha.siteKey,
     action: captcha.action,
     theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+    language: 'id',
     size: 'flexible',
     callback: (t) => { captcha.token = t; captcha.el.classList.remove('invalid'); },
     'expired-callback': () => { captcha.token = ''; },
@@ -111,7 +112,7 @@ async function initTurnstile(action) {
     window.addEventListener('ayaka:theme', renderTurnstile);
   } catch {
     captcha.failed = true;
-    captcha.el.innerHTML = '<p class="input-error" style="margin:0">The security check could not load. Disable content blockers for this site and reload the page.</p>';
+    captcha.el.innerHTML = '<p class="input-error" style="margin:0">Verifikasi keamanan gagal dimuat. Nonaktifkan pemblokir konten untuk situs ini lalu muat ulang halaman.</p>';
   }
 }
 // Returns the token to send, or null (and shows an error) if the visitor still has to solve it.
@@ -119,7 +120,7 @@ function captchaToken(form) {
   if (!captcha.enabled) return undefined;
   if (captcha.failed || !captcha.token) {
     captcha.el?.classList.add('invalid');
-    formError(form, captcha.failed ? 'The security check could not load. Reload the page and try again.' : 'Please complete the security check.');
+    formError(form, captcha.failed ? 'Verifikasi keamanan gagal dimuat. Muat ulang halaman lalu coba lagi.' : 'Silakan selesaikan verifikasi keamanan.');
     return null;
   }
   return captcha.token;
@@ -136,7 +137,7 @@ async function initGithub() {
   const btn = $('[data-github-btn]');
   const code = new URLSearchParams(location.search).get('error');
   const box = $('[data-oauth-error]');
-  if (code && box) { box.textContent = OAUTH_ERRORS[code] || 'GitHub sign-in could not be completed. Please try again.'; box.classList.remove('hidden'); }
+  if (code && box) { box.textContent = OAUTH_ERRORS[code] || 'Login GitHub tidak dapat diselesaikan. Silakan coba lagi.'; box.classList.remove('hidden'); }
   if (!btn) return;
   const next = new URLSearchParams(location.search).get('next');
   if (next) btn.href = `/api/auth/github?next=${encodeURIComponent(safeNext())}`;
@@ -149,7 +150,7 @@ async function initGithub() {
   if (r.ok && r.data.data.maintenance.enabled) {
     const m = document.createElement('div');
     m.className = 'notice'; m.style.marginBottom = '14px';
-    m.textContent = `Maintenance mode: ${r.data.data.maintenance.message}`;
+    m.textContent = `Mode pemeliharaan: ${r.data.data.maintenance.message}`;
     btn.parentElement.insertBefore(m, btn);
   }
 }
@@ -161,18 +162,18 @@ function initLogin() {
     e.preventDefault();
     const login = form.login.value.trim(); const password = form.password.value;
     markInvalid(form.login, !login); markInvalid(form.password, !password);
-    if (!login || !password) return formError(form, 'Please enter your email or username and your password.');
-    if (login.includes('@') && !EMAIL_RE.test(login)) { markInvalid(form.login, true); return formError(form, 'That email address does not look valid.'); }
+    if (!login || !password) return formError(form, 'Masukkan email atau username dan password Anda.');
+    if (login.includes('@') && !EMAIL_RE.test(login)) { markInvalid(form.login, true); return formError(form, 'Alamat email tersebut sepertinya tidak valid.'); }
     const turnstile_token = captchaToken(form);
     if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
-    setLoading(btn, true, 'Logging in…');
+    setLoading(btn, true, 'Sedang masuk…');
     const r = await api('/api/auth/login', { method: 'POST', body: { login, password, turnstile_token } });
     setLoading(btn, false);
     if (!r.ok) resetCaptcha();
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
-    toast(`Welcome back, ${r.data.data.user.name}`);
+    toast(`Selamat datang kembali, ${r.data.data.user.name}`);
     location.replace(safeNext());
   });
 }
@@ -187,22 +188,22 @@ function initRegister() {
     const password = form.password.value; const confirm = form.confirm.value;
     const errors = [];
     const badUser = username && !/^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/.test(username);
-    markInvalid(form.username, badUser); if (badUser) errors.push('Username must be 3-40 letters, numbers, spaces, "_", "." or "-".');
-    markInvalid(form.name, name.length < 2); if (name.length < 2) errors.push('Name must be at least 2 characters.');
-    markInvalid(form.email, !EMAIL_RE.test(email)); if (!EMAIL_RE.test(email)) errors.push('Enter a valid email address.');
-    markInvalid(form.password, !validPassword(password)); if (!validPassword(password)) errors.push('Password needs 8+ characters with letters and numbers.');
-    markInvalid(form.confirm, password !== confirm); if (password !== confirm) errors.push('Passwords do not match.');
+    markInvalid(form.username, badUser); if (badUser) errors.push('Username harus 3-40 karakter berupa huruf, angka, spasi, "_", "." atau "-".');
+    markInvalid(form.name, name.length < 2); if (name.length < 2) errors.push('Nama minimal 2 karakter.');
+    markInvalid(form.email, !EMAIL_RE.test(email)); if (!EMAIL_RE.test(email)) errors.push('Masukkan alamat email yang valid.');
+    markInvalid(form.password, !validPassword(password)); if (!validPassword(password)) errors.push('Password minimal 8 karakter dan berisi huruf serta angka.');
+    markInvalid(form.confirm, password !== confirm); if (password !== confirm) errors.push('Konfirmasi password tidak cocok.');
     if (errors.length) return formError(form, errors[0]);
     const turnstile_token = captchaToken(form);
     if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
-    setLoading(btn, true, 'Creating account…');
+    setLoading(btn, true, 'Membuat akun…');
     const r = await api('/api/auth/register', { method: 'POST', body: { name, email, password, username: username || undefined, turnstile_token } });
     setLoading(btn, false);
     if (!r.ok) resetCaptcha();
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
-    toast('Account created');
+    toast('Akun berhasil dibuat');
     location.replace('/dashboard.html#api-keys');
   });
 }
@@ -213,12 +214,12 @@ function initForgot() {
     e.preventDefault();
     const email = form.email.value.trim();
     markInvalid(form.email, !EMAIL_RE.test(email));
-    if (!EMAIL_RE.test(email)) return formError(form, 'Enter a valid email address.');
+    if (!EMAIL_RE.test(email)) return formError(form, 'Masukkan alamat email yang valid.');
     const turnstile_token = captchaToken(form);
     if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
-    setLoading(btn, true, 'Sending…');
+    setLoading(btn, true, 'Mengirim…');
     const r = await api('/api/auth/forgot-password', { method: 'POST', body: { email, turnstile_token } });
     setLoading(btn, false);
     resetCaptcha();
@@ -226,27 +227,27 @@ function initForgot() {
     const out = $('#forgot-result');
     out.classList.remove('hidden');
     const d = r.data.data;
-    out.innerHTML = `<div class="notice">${escapeHtml(d.message)}${d.dev_reset_url ? `<br><br><b>Development mode:</b> SMTP is not configured, so the link is shown here.<br><a class="mono" style="word-break:break-all;color:var(--text)" href="${escapeHtml(d.dev_reset_url)}">${escapeHtml(d.dev_reset_url)}</a>` : ''}</div>`;
-    toast('Request received');
+    out.innerHTML = `<div class="notice">${escapeHtml(d.message)}${d.dev_reset_url ? `<br><br><b>Mode development:</b> SMTP belum dikonfigurasi, jadi link ditampilkan di sini.<br><a class="mono" style="word-break:break-all;color:var(--text)" href="${escapeHtml(d.dev_reset_url)}">${escapeHtml(d.dev_reset_url)}</a>` : ''}</div>`;
+    toast('Permintaan diterima');
   });
 }
 
 function initReset() {
   const token = new URLSearchParams(location.search).get('token');
   const form = $('#reset-form');
-  if (!token) { formError(form, 'This reset link is missing its token. Request a new one.'); form.querySelector('[type=submit]').disabled = true; }
+  if (!token) { formError(form, 'Link reset ini tidak memiliki token. Silakan minta link baru.'); form.querySelector('[type=submit]').disabled = true; }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const password = form.password.value; const confirm = form.confirm.value;
-    if (!validPassword(password)) { markInvalid(form.password, true); return formError(form, 'Password needs 8+ characters with letters and numbers.'); }
-    if (password !== confirm) { markInvalid(form.confirm, true); return formError(form, 'Passwords do not match.'); }
+    if (!validPassword(password)) { markInvalid(form.password, true); return formError(form, 'Password minimal 8 karakter dan berisi huruf serta angka.'); }
+    if (password !== confirm) { markInvalid(form.confirm, true); return formError(form, 'Konfirmasi password tidak cocok.'); }
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
-    setLoading(btn, true, 'Updating…');
+    setLoading(btn, true, 'Memperbarui…');
     const r = await api('/api/auth/reset-password', { method: 'POST', body: { token, password } });
     setLoading(btn, false);
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
-    toast('Password updated — please log in');
+    toast('Password diperbarui — silakan masuk');
     setTimeout(() => location.replace('/login.html'), 900);
   });
 }

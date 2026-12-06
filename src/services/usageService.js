@@ -38,7 +38,7 @@ export async function assertRateLimit({ apiKeyId, userId, limit }) {
     ? await query(`SELECT COUNT(*) FROM api_requests WHERE api_key_id = $1 AND created_at > NOW() - INTERVAL '60 seconds'`, [apiKeyId])
     : await query(`SELECT COUNT(*) FROM api_requests WHERE user_id = $1 AND source = 'playground' AND created_at > NOW() - INTERVAL '60 seconds'`, [userId]);
   const used = Number(r.rows[0].count);
-  if (used >= limit) throw new ApiError(429, 'RATE_LIMIT_EXCEEDED', `Rate limit of ${limit} requests per minute exceeded`);
+  if (used >= limit) throw new ApiError(429, 'RATE_LIMIT_EXCEEDED', `Batas ${limit} request per menit terlampaui`);
   return { limit, remaining: Math.max(0, limit - used - 1) };
 }
 
@@ -120,13 +120,13 @@ export async function getLogs(userId, q) {
 }
 
 export async function getLogDetail(userId, id) {
-  if (!isUuid(id)) throw new ApiError(400, 'INVALID_ID', 'Invalid log id');
+  if (!isUuid(id)) throw new ApiError(400, 'INVALID_ID', 'ID log tidak valid');
   const r = await query(
     `SELECT r.id, r.request_id, r.endpoint_slug, r.route, r.method, r.source, r.status_code, r.success, r.response_time, r.error_code, r.target_host, r.created_at,
             k.name AS key_name, k.key_prefix, e.name AS endpoint_name, e.category
        FROM api_requests r LEFT JOIN api_keys k ON k.id = r.api_key_id LEFT JOIN endpoints e ON e.id = r.endpoint_id
       WHERE r.id = $1 AND r.user_id = $2`, [id, userId]);
-  if (!r.rowCount) throw new ApiError(404, 'LOG_NOT_FOUND', 'Log entry not found');
+  if (!r.rowCount) throw new ApiError(404, 'LOG_NOT_FOUND', 'Log tidak ditemukan');
   return r.rows[0];
 }
 

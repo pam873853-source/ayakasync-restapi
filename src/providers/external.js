@@ -61,7 +61,7 @@ export function createExternalProvider(prefix, platform) {
     async run(action, targetUrl) {
       if (!this.isConfigured()) {
         throw new ApiError(503, 'PROVIDER_NOT_CONFIGURED',
-          `No ${platform} download provider is configured on this server. Set ${prefix}_PROVIDER_URL (and ${prefix}_PROVIDER_KEY if required).`);
+          `Belum ada provider unduhan ${platform} yang dikonfigurasi di server ini. Atur ${prefix}_PROVIDER_URL (dan ${prefix}_PROVIDER_KEY jika diperlukan).`);
       }
       const e = env();
       const providerUrl = e.url.replace('{url}', encodeURIComponent(targetUrl)).replace('{action}', encodeURIComponent(action));
@@ -70,14 +70,14 @@ export function createExternalProvider(prefix, platform) {
       if (e.host) headers['X-RapidAPI-Host'] = e.host;
 
       const r = await safeFetch(providerUrl, { headers, expect: 'json' });
-      if (r.status === 429) throw new ApiError(503, 'PROVIDER_RATE_LIMITED', 'The upstream provider rate limit was reached');
-      if (r.status === 401 || r.status === 403) throw new ApiError(503, 'PROVIDER_AUTH_FAILED', 'The upstream provider rejected the server credentials');
-      if (r.status === 404) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'The provider could not find media for this URL');
-      if (!r.ok) throw new ApiError(502, 'PROVIDER_ERROR', `The upstream provider returned HTTP ${r.status}`);
+      if (r.status === 429) throw new ApiError(503, 'PROVIDER_RATE_LIMITED', 'Batas request provider upstream telah tercapai');
+      if (r.status === 401 || r.status === 403) throw new ApiError(503, 'PROVIDER_AUTH_FAILED', 'Provider upstream menolak kredensial server');
+      if (r.status === 404) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Provider tidak menemukan media untuk URL ini');
+      if (!r.ok) throw new ApiError(502, 'PROVIDER_ERROR', `Provider upstream mengembalikan HTTP ${r.status}`);
       const body = r.body;
       const failed = body && typeof body === 'object' && (body.success === false || body.status === 'error' || body.status === false || (typeof body.code === 'number' && body.code < 0));
       if (failed) {
-        throw new ApiError(502, 'PROVIDER_ERROR', String(body.message || body.msg || body.error || 'The upstream provider could not process this URL').slice(0, 200));
+        throw new ApiError(502, 'PROVIDER_ERROR', String(body.message || body.msg || body.error || 'Provider upstream tidak dapat memproses URL ini').slice(0, 200));
       }
       const media = extractMedia(body);
       return { platform, action, source_url: targetUrl, provider: e.name, media_count: media.length, media, result: body };

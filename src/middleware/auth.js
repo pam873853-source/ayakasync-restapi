@@ -17,7 +17,7 @@ export async function loadSession(req) {
 export async function requireAuth(req, res, next) {
   try {
     const user = await loadSession(req);
-    if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Please log in to continue');
+    if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Silakan masuk untuk melanjutkan');
     next();
   } catch (err) { next(err); }
 }
@@ -25,8 +25,8 @@ export async function requireAuth(req, res, next) {
 export async function requireAdmin(req, res, next) {
   try {
     const user = req.user || await loadSession(req);
-    if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Please log in to continue');
-    if (user.role !== 'admin') throw new ApiError(403, 'ADMIN_ONLY', 'This area is only available to administrators');
+    if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Silakan masuk untuk melanjutkan');
+    if (user.role !== 'admin') throw new ApiError(403, 'ADMIN_ONLY', 'Area ini hanya tersedia untuk administrator');
     next();
   } catch (err) { next(err); }
 }
@@ -42,5 +42,5 @@ export function sameOrigin(req, res, next) {
     const host = req.get('x-forwarded-host') || req.get('host');
     if (o.host === host) return next();
   } catch { /* fallthrough */ }
-  next(new ApiError(403, 'FORBIDDEN_ORIGIN', 'Cross-site request blocked'));
+  next(new ApiError(403, 'FORBIDDEN_ORIGIN', 'Request lintas situs diblokir'));
 }

@@ -18,6 +18,6 @@ export async function list(req, res) {
 
 export async function detail(req, res) {
   const ep = ENDPOINT_BY_SLUG.get(String(req.params.slug));
-  if (!ep) throw new ApiError(404, 'ENDPOINT_NOT_FOUND', 'Endpoint not found');
+  if (!ep) throw new ApiError(404, 'ENDPOINT_NOT_FOUND', 'Endpoint tidak ditemukan');
   sendSuccess(req, res, { endpoint: describeEndpoint(ep, getBaseUrl(), await dbStatus(ep.slug)), category: CATEGORIES[ep.category] });
 }

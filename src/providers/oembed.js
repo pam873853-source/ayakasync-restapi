@@ -2,14 +2,14 @@
 import { safeFetch } from '../utils/http.js';
 import { ApiError } from '../utils/response.js';
 
-export async function fetchOEmbed(endpoint, targetUrl, { extraParams = {}, allowedDomains, notFoundMessage = 'The media could not be found or is private' } = {}) {
+export async function fetchOEmbed(endpoint, targetUrl, { extraParams = {}, allowedDomains, notFoundMessage = 'Media tidak ditemukan atau bersifat privat' } = {}) {
   const u = new URL(endpoint);
   u.searchParams.set('url', targetUrl);
   for (const [k, v] of Object.entries(extraParams)) u.searchParams.set(k, v);
   const r = await safeFetch(u.href, { allowedDomains, strictRedirects: true, expect: 'json' });
   if ([400, 401, 403, 404].includes(r.status)) throw new ApiError(404, 'MEDIA_NOT_FOUND', notFoundMessage);
-  if (r.status === 429) throw new ApiError(503, 'PROVIDER_RATE_LIMITED', 'The official oEmbed service rate limit was reached');
-  if (!r.ok || !r.body || typeof r.body !== 'object' || r.body.raw) throw new ApiError(502, 'PROVIDER_ERROR', `The oEmbed service returned HTTP ${r.status}`);
+  if (r.status === 429) throw new ApiError(503, 'PROVIDER_RATE_LIMITED', 'Batas request layanan oEmbed resmi telah tercapai');
+  if (!r.ok || !r.body || typeof r.body !== 'object' || r.body.raw) throw new ApiError(502, 'PROVIDER_ERROR', `Layanan oEmbed mengembalikan HTTP ${r.status}`);
   if (r.body.status_msg || r.body.code === 400) throw new ApiError(404, 'MEDIA_NOT_FOUND', notFoundMessage);
   return r.body;
 }

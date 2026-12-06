@@ -32,7 +32,7 @@ export function publicUser(u) {
 export async function assertUsernameFree(username, exceptUserId = null, client = null) {
   const q = client ? client.query.bind(client) : query;
   const r = await q('SELECT 1 FROM users WHERE LOWER(username) = LOWER($1) AND ($2::uuid IS NULL OR id <> $2::uuid)', [username, exceptUserId]);
-  if (r.rowCount) throw new ApiError(409, 'USERNAME_IN_USE', 'This username is already taken');
+  if (r.rowCount) throw new ApiError(409, 'USERNAME_IN_USE', 'Username ini sudah dipakai');
 }
 
 export async function register({ name, email, password, username }, req) {
@@ -43,7 +43,7 @@ export async function register({ name, email, password, username }, req) {
   const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   return transaction(async (client) => {
     const exists = await client.query('SELECT 1 FROM users WHERE email = $1', [cleanEmail]);
-    if (exists.rowCount) throw new ApiError(409, 'EMAIL_IN_USE', 'An account with this email already exists');
+    if (exists.rowCount) throw new ApiError(409, 'EMAIL_IN_USE', 'Akun dengan email ini sudah ada');
     if (cleanUsername) await assertUsernameFree(cleanUsername, null, client);
     const r = await client.query(
       `INSERT INTO users (name, email, username, password_hash) VALUES ($1,$2,$3,$4)
@@ -66,7 +66,7 @@ async function assertNotLocked(identifier, ip) {
   );
   const { by_identifier, by_ip } = r.rows[0];
   if (Number(by_identifier) >= MAX_FAILED_PER_EMAIL || Number(by_ip) >= MAX_FAILED_PER_IP) {
-    throw new ApiError(429, 'TOO_MANY_ATTEMPTS', 'Too many failed login attempts. Please try again in 15 minutes.');
+    throw new ApiError(429, 'TOO_MANY_ATTEMPTS', 'Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 15 menit.');
   }
 }
 
@@ -75,8 +75,8 @@ export async function login({ email, login: loginField, username, password }, re
   const raw = String(loginField ?? email ?? username ?? '').trim().replace(/\s+/g, ' ');
   const identifier = raw.toLowerCase().slice(0, 254);
   const ip = String(req.ip || 'unknown').slice(0, 64);
-  if (!identifier || !password) throw new ApiError(400, 'MISSING_CREDENTIALS', 'Email or username and password are required');
-  if (String(password).length > 128) throw new ApiError(400, 'INVALID_CREDENTIALS', 'Invalid email/username or password');
+  if (!identifier || !password) throw new ApiError(400, 'MISSING_CREDENTIALS', 'Email atau username dan password wajib diisi');
+  if (String(password).length > 128) throw new ApiError(400, 'INVALID_CREDENTIALS', 'Email/username atau password salah');
   await assertNotLocked(identifier, ip);
 
   const r = identifier.includes('@')
@@ -86,7 +86,7 @@ export async function login({ email, login: loginField, username, password }, re
   const ok = await bcrypt.compare(String(password), user?.password_hash || DUMMY_HASH);
   const success = Boolean(user && user.password_hash && ok);
   await query('INSERT INTO login_attempts (email, ip_address, success) VALUES ($1,$2,$3)', [identifier, ip, success]);
-  if (!success) throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email/username or password');
+  if (!success) throw new ApiError(401, 'INVALID_CREDENTIALS', 'Email/username atau password salah');
 
   const session = await createSession(user.id, req);
   return { user: publicUser(user), session };
@@ -94,7 +94,7 @@ export async function login({ email, login: loginField, username, password }, re
 
 export async function getUser(userId) {
   const r = await query(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
   return publicUser(r.rows[0]);
 }
 
@@ -115,7 +115,7 @@ export async function updateProfile(userId, { name, email, username, bio, avatar
     const cur = await query('SELECT email FROM users WHERE id = $1', [userId]);
     if (cur.rows[0]?.email !== e) {
       const dup = await query('SELECT 1 FROM users WHERE email = $1 AND id <> $2', [e, userId]);
-      if (dup.rowCount) throw new ApiError(409, 'EMAIL_IN_USE', 'An account with this email already exists');
+      if (dup.rowCount) throw new ApiError(409, 'EMAIL_IN_USE', 'Akun dengan email ini sudah ada');
       set('email', e);
       fields.push('email_verified = FALSE');
     }
@@ -131,7 +131,7 @@ export async function updateProfile(userId, { name, email, username, bio, avatar
     fields.push('avatar_data = NULL', 'avatar_mime = NULL');
     set('avatar_url', validateHttpsUrlOptional(avatar_url, 'avatar_url'));
   }
-  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'No profile fields were provided');
+  if (!fields.length) throw new ApiError(400, 'NOTHING_TO_UPDATE', 'Tidak ada data profil yang dikirim');
   values.push(userId);
   const r = await query(`UPDATE users SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${values.length} RETURNING ${USER_COLUMNS}`, values);
   return publicUser(r.rows[0]);
@@ -145,12 +145,12 @@ export async function getAvatar(userId) {
 // Accounts created with GitHub have no password yet: they may set one without the current password.
 export async function changePassword(userId, currentSessionId, { current_password, new_password }) {
   const r = await query('SELECT password_hash FROM users WHERE id = $1', [userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
   const existing = r.rows[0].password_hash;
   if (existing) {
     const ok = await bcrypt.compare(String(current_password || ''), existing);
-    if (!ok) throw new ApiError(400, 'INVALID_PASSWORD', 'Current password is incorrect');
-    if (current_password === new_password) throw new ApiError(400, 'SAME_PASSWORD', 'New password must be different');
+    if (!ok) throw new ApiError(400, 'INVALID_PASSWORD', 'Password saat ini salah');
+    if (current_password === new_password) throw new ApiError(400, 'SAME_PASSWORD', 'Password baru harus berbeda');
   }
   validatePassword(new_password);
   const hash = await bcrypt.hash(new_password, BCRYPT_ROUNDS);
@@ -161,7 +161,7 @@ export async function changePassword(userId, currentSessionId, { current_passwor
 
 export async function requestPasswordReset(email) {
   const cleanEmail = normalizeEmail(email);
-  if (!cleanEmail) throw new ApiError(400, 'INVALID_EMAIL', 'Please provide a valid email address');
+  if (!cleanEmail) throw new ApiError(400, 'INVALID_EMAIL', 'Masukkan alamat email yang valid');
   const r = await query('SELECT id, name, email FROM users WHERE email = $1', [cleanEmail]);
   const user = r.rows[0];
   let devLink = null;
@@ -180,14 +180,14 @@ export async function requestPasswordReset(email) {
 }
 
 export async function resetPassword({ token, password }) {
-  if (!token || typeof token !== 'string') throw new ApiError(400, 'INVALID_TOKEN', 'Reset token is missing');
+  if (!token || typeof token !== 'string') throw new ApiError(400, 'INVALID_TOKEN', 'Token reset tidak ada');
   validatePassword(password);
   const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   return transaction(async (client) => {
     const r = await client.query(
       `SELECT id, user_id FROM password_resets WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() FOR UPDATE`, [sha256(token)]);
     const row = r.rows[0];
-    if (!row) throw new ApiError(400, 'INVALID_TOKEN', 'This reset link is invalid or has expired');
+    if (!row) throw new ApiError(400, 'INVALID_TOKEN', 'Link reset ini tidak valid atau sudah kedaluwarsa');
     await client.query('UPDATE password_resets SET used_at = NOW() WHERE id = $1', [row.id]);
     await client.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL', [row.user_id]);
     await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, row.user_id]);
@@ -198,13 +198,13 @@ export async function resetPassword({ token, password }) {
 
 export async function deleteAccount(userId, { password, confirm } = {}) {
   const r = await query('SELECT password_hash FROM users WHERE id = $1', [userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
   const hash = r.rows[0].password_hash;
   if (hash) {
     const ok = await bcrypt.compare(String(password || ''), hash);
-    if (!ok) throw new ApiError(400, 'INVALID_PASSWORD', 'Password is incorrect');
+    if (!ok) throw new ApiError(400, 'INVALID_PASSWORD', 'Password salah');
   } else if (confirm !== 'DELETE') {
-    throw new ApiError(400, 'CONFIRMATION_REQUIRED', 'Type DELETE to confirm account deletion');
+    throw new ApiError(400, 'CONFIRMATION_REQUIRED', 'Ketik DELETE untuk mengonfirmasi penghapusan akun');
   }
   await query('DELETE FROM users WHERE id = $1', [userId]);
   return { deleted: true };

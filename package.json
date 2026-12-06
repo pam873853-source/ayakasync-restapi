@@ -16,6 +16,7 @@
     "test": "node scripts/smoke-test.js"
   },
   "dependencies": {
+    "@vercel/functions": "^3.12.1",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

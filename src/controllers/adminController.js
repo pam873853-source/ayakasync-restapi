@@ -10,7 +10,7 @@ export async function users(req, res) { sendSuccess(req, res, await admin.listUs
 export async function updateUser(req, res) { sendSuccess(req, res, { user: await admin.setUserRole(req.user.id, req.params.id, req.body?.role) }); }
 export async function removeUser(req, res) { sendSuccess(req, res, await admin.deleteUser(req.user.id, req.params.id)); }
 export async function revokeSessions(req, res) {
-  if (req.params.id === req.user.id) throw new ApiError(400, 'CURRENT_USER', 'Use "Logout all devices" for your own sessions');
+  if (req.params.id === req.user.id) throw new ApiError(400, 'CURRENT_USER', 'Gunakan "Keluar dari semua perangkat" untuk sesi Anda sendiri');
   sendSuccess(req, res, await admin.revokeUserSessions(req.params.id));
 }
 export async function maintenance(req, res) { sendSuccess(req, res, { maintenance: await getMaintenance({ fresh: true }) }); }

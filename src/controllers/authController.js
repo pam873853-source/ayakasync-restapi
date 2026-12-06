@@ -62,9 +62,9 @@ export async function providers(req, res) {
 }
 
 export async function avatar(req, res) {
-  if (!isUuid(req.params.id)) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar not found');
+  if (!isUuid(req.params.id)) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar tidak ditemukan');
   const a = await auth.getAvatar(req.params.id);
-  if (!a) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar not found');
+  if (!a) throw new ApiError(404, 'AVATAR_NOT_FOUND', 'Avatar tidak ditemukan');
   res.setHeader('Content-Type', a.avatar_mime);
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); // URL contains a version token
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -123,14 +123,14 @@ export async function changePassword(req, res) {
 
 export async function forgotPassword(req, res) {
   const { dev_reset_url } = await auth.requestPasswordReset(req.body?.email);
-  const data = { message: 'If an account exists for this email, a password reset link has been sent.' };
+  const data = { message: 'Jika akun dengan email ini ada, link reset password telah dikirim.' };
   if (dev_reset_url) data.dev_reset_url = dev_reset_url; // development only, never in production
   sendSuccess(req, res, data);
 }
 
 export async function resetPassword(req, res) {
   await auth.resetPassword(req.body || {});
-  sendSuccess(req, res, { reset: true, message: 'Password updated. Please log in with your new password.' });
+  sendSuccess(req, res, { reset: true, message: 'Password diperbarui. Silakan masuk dengan password baru Anda.' });
 }
 
 export async function sessions(req, res) {
@@ -139,9 +139,9 @@ export async function sessions(req, res) {
 
 export async function revokeSession(req, res) {
   const id = requireUuid(req.params.id, 'session id');
-  if (id === req.sessionId) throw new ApiError(400, 'CURRENT_SESSION', 'Use logout to end the current session');
+  if (id === req.sessionId) throw new ApiError(400, 'CURRENT_SESSION', 'Gunakan logout untuk mengakhiri sesi saat ini');
   const ok = await deleteSession(req.user.id, id);
-  if (!ok) throw new ApiError(404, 'SESSION_NOT_FOUND', 'Session not found');
+  if (!ok) throw new ApiError(404, 'SESSION_NOT_FOUND', 'Sesi tidak ditemukan');
   sendSuccess(req, res, { revoked: true });
 }
 

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verifikasi Keamanan — AYAKA API</title>
+  <meta name="theme-color" content="#080808">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/lucide.min.js" defer></script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/verify.js"></script>
+</head>
+<body data-page="verify">
+  <div class="theme-float" data-theme-switch></div>
+  <main class="gate">
+    <div class="gate-card reveal-scale">
+      <a href="/verify" class="logo gate-logo"><span class="logo-mark">A</span>AYAKA API</a>
+      <div class="gate-shield" aria-hidden="true"><i data-lucide="shield-check"></i></div>
+      <h1>Verifikasi Keamanan</h1>
+      <p class="muted">Sebelum masuk, kami memastikan Anda adalah manusia, bukan bot. Proses ini biasanya selesai otomatis dalam beberapa detik.</p>
+      <div class="turnstile-box gate-widget" data-turnstile aria-label="Verifikasi Cloudflare"></div>
+      <p class="gate-status" data-gate-status role="status" aria-live="polite">Memuat verifikasi Cloudflare…</p>
+      <button class="btn btn-ghost hidden" type="button" data-gate-retry><i data-lucide="rotate-ccw"></i> Coba lagi</button>
+      <p class="gate-foot">Dilindungi oleh Cloudflare Turnstile. Hasil verifikasi berlaku 12 jam di browser ini.</p>
+    </div>
+  </main>
+</body>
+</html>

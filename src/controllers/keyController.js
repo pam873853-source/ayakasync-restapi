@@ -5,7 +5,7 @@ export async function list(req, res) { sendSuccess(req, res, { keys: await keys.
 export async function create(req, res) {
   const key = await keys.createKey(req.user.id, req.body || {});
   res.setHeader('Cache-Control', 'no-store');
-  sendSuccess(req, res, { key, notice: 'Copy this API key now. It will not be shown again.' }, 201);
+  sendSuccess(req, res, { key, notice: 'Salin API key ini sekarang. Key tidak akan ditampilkan lagi.' }, 201);
 }
 export async function update(req, res) { sendSuccess(req, res, { key: await keys.updateKey(req.user.id, req.params.id, req.body || {}) }); }
 export async function revoke(req, res) { sendSuccess(req, res, { key: await keys.revokeKey(req.user.id, req.params.id) }); }

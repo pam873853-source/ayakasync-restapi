@@ -15,7 +15,7 @@ function buildSsl() {
 }
 
 export function getPool() {
-  if (!config.databaseUrl) throw new ApiError(503, 'DATABASE_NOT_CONFIGURED', 'DATABASE_URL is not configured on the server');
+  if (!config.databaseUrl) throw new ApiError(503, 'DATABASE_NOT_CONFIGURED', 'DATABASE_URL belum dikonfigurasi di server');
   if (!globalThis[globalKey]) {
     const pool = new Pool({
       connectionString: config.databaseUrl.replace(/([?&])sslmode=[^&]*/g, '$1').replace(/[?&]$/, ''),
@@ -37,7 +37,7 @@ export async function query(text, params = []) {
     if (err instanceof ApiError) throw err;
     if (['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', '57P01', '08006', '08001'].includes(err.code) || /timeout|connect/i.test(err.message)) {
       console.error('[db] connection failure:', err.message);
-      throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'The database is currently unavailable');
+      throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'Database sedang tidak tersedia');
     }
     throw err;
   }
@@ -47,7 +47,7 @@ export async function query(text, params = []) {
 export async function transaction(fn) {
   const client = await getPool().connect().catch((err) => {
     console.error('[db] connect failure:', err.message);
-    throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'The database is currently unavailable');
+    throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'Database sedang tidak tersedia');
   });
   try {
     await client.query('BEGIN');

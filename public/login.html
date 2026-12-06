@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Login — AYAKA API</title>
+  <title>Masuk — AYAKA API</title>
   <meta name="theme-color" content="#080808">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
@@ -21,33 +21,33 @@
     <aside class="auth-side">
       <a href="/" class="logo"><span class="logo-mark">A</span>AYAKA API</a>
       <div>
-        <h2 class="reveal">Welcome back to your API workspace.</h2>
-        <p class="muted reveal" style="margin-top:14px;max-width:420px;--d:80ms">Secure accounts with bcrypt password hashing, HTTP-only session cookies and brute-force protection.</p>
+        <h2 class="reveal">Selamat datang kembali di ruang kerja API Anda.</h2>
+        <p class="muted reveal" style="margin-top:14px;max-width:420px;--d:80ms">Akun aman dengan hash password bcrypt, cookie sesi HTTP-only, dan perlindungan dari serangan brute-force.</p>
       </div>
       <p class="dim" style="font-size:13px">© <span data-year></span> AYAKA API · AYAKASYNC</p>
     </aside>
     <main class="auth-main">
       <div class="auth-card reveal">
         <a href="/" class="logo" style="margin-bottom:28px;display:inline-flex"><span class="logo-mark">A</span>AYAKA API</a>
-        <h1>Log in</h1>
-        <p class="sub">Access your dashboard and AYAKASYNC keys.</p>
+        <h1>Masuk</h1>
+        <p class="sub">Akses dashboard dan API key AYAKASYNC Anda.</p>
         <div class="notice hidden" data-oauth-error role="alert"></div>
-        <a class="btn btn-lg btn-github" style="width:100%" href="/api/auth/github" data-github-btn><i data-lucide="github"></i> Continue with GitHub</a>
-        <p class="input-hint hidden" data-github-hint style="text-align:center;margin-top:8px">GitHub login is not configured on this server yet.</p>
-        <div class="or-divider"><span>or</span></div>
+        <a class="btn btn-lg btn-github" style="width:100%" href="/api/auth/github" data-github-btn><i data-lucide="github"></i> Lanjutkan dengan GitHub</a>
+        <p class="input-hint hidden" data-github-hint style="text-align:center;margin-top:8px">Login GitHub belum dikonfigurasi di server ini.</p>
+        <div class="or-divider"><span>atau</span></div>
         <form id="login-form" novalidate>
-        <div class="field"><label for="login">Email or username</label><input class="input" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254"></div>
+        <div class="field"><label for="login">Email atau username</label><input class="input" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254"></div>
         <div class="field">
           <label for="password">Password</label>
           <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
-          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
+          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Tampilkan password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
         </div>
-        <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px"><a href="/forgot-password.html" class="muted" style="font-size:13px">Forgot password?</a></div>
-        <div class="turnstile-box hidden" data-turnstile aria-label="Security check"></div>
+        <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px"><a href="/forgot-password.html" class="muted" style="font-size:13px">Lupa password?</a></div>
+        <div class="turnstile-box hidden" data-turnstile aria-label="Verifikasi keamanan"></div>
         <p class="input-error" data-form-error></p>
-        <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Log in</button>
+        <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Masuk</button>
         </form>
-        <p class="auth-alt">No account yet? <a href="/register.html">Create one</a></p>
+        <p class="auth-alt">Belum punya akun? <a href="/register.html">Daftar sekarang</a></p>
       </div>
     </main>
   </div>

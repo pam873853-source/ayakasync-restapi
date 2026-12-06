@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,241 +18,241 @@
   <script type="module" src="/assets/js/dashboard.js"></script>
 </head>
 <body data-page="dashboard">
-  <div id="auth-gate" style="min-height:100vh;display:grid;place-items:center"><span class="spinner" aria-label="Verifying session"></span></div>
+  <div id="auth-gate" style="min-height:100vh;display:grid;place-items:center"><span class="spinner" aria-label="Memverifikasi sesi"></span></div>
 
   <div class="maint-screen hidden" data-maint-screen role="alert">
     <div class="maint-screen-card">
       <div class="icon-box"><i data-lucide="construction"></i></div>
-      <h1>Under maintenance</h1>
+      <h1>Sedang dalam pemeliharaan</h1>
       <p class="muted" data-maint-screen-msg></p>
-      <p class="dim" style="font-size:12.5px">This page checks again automatically every 30 seconds.</p>
+      <p class="dim" style="font-size:12.5px">Halaman ini memeriksa ulang secara otomatis setiap 30 detik.</p>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
-        <button class="btn" data-maint-retry><i data-lucide="refresh-cw"></i> Check again</button>
-        <button class="btn btn-ghost" data-logout><i data-lucide="log-out"></i> Logout</button>
+        <button class="btn" data-maint-retry><i data-lucide="refresh-cw"></i> Periksa lagi</button>
+        <button class="btn btn-ghost" data-logout><i data-lucide="log-out"></i> Keluar</button>
       </div>
     </div>
   </div>
 
   <div class="app hidden" id="app">
-    <aside class="sidebar" aria-label="Dashboard navigation">
+    <aside class="sidebar" aria-label="Navigasi dashboard">
       <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
       <nav class="side-nav" data-indicator="vertical">
         <span class="nav-indicator" aria-hidden="true"></span>
-        <div class="side-label">Workspace</div>
-        <button class="side-link" data-view="overview"><i data-lucide="layout-dashboard"></i><span class="side-text">Overview</span></button>
-        <button class="side-link" data-view="api-keys"><i data-lucide="key-round"></i><span class="side-text">API Keys</span></button>
-        <button class="side-link" data-view="endpoints"><i data-lucide="waypoints"></i><span class="side-text">Endpoints</span></button>
-        <button class="side-link" data-view="usage"><i data-lucide="chart-column"></i><span class="side-text">API Usage</span></button>
-        <button class="side-link" data-view="statistics"><i data-lucide="chart-pie"></i><span class="side-text">Statistics</span></button>
-        <button class="side-link" data-view="logs"><i data-lucide="scroll-text"></i><span class="side-text">Request Logs</span></button>
+        <div class="side-label">Ruang Kerja</div>
+        <button class="side-link" data-view="overview"><i data-lucide="layout-dashboard"></i><span class="side-text">Ringkasan</span></button>
+        <button class="side-link" data-view="api-keys"><i data-lucide="key-round"></i><span class="side-text">API Key</span></button>
+        <button class="side-link" data-view="endpoints"><i data-lucide="waypoints"></i><span class="side-text">Endpoint</span></button>
+        <button class="side-link" data-view="usage"><i data-lucide="chart-column"></i><span class="side-text">Penggunaan API</span></button>
+        <button class="side-link" data-view="statistics"><i data-lucide="chart-pie"></i><span class="side-text">Statistik</span></button>
+        <button class="side-link" data-view="logs"><i data-lucide="scroll-text"></i><span class="side-text">Log Request</span></button>
         <button class="side-link" data-view="playground"><i data-lucide="terminal-square"></i><span class="side-text">API Playground</span></button>
         <div class="side-label">Platform</div>
-        <button class="side-link" data-view="docs"><i data-lucide="book-open"></i><span class="side-text">Documentation</span></button>
-        <button class="side-link" data-view="database"><i data-lucide="database"></i><span class="side-text">Database Status</span></button>
-        <div class="side-label">Account</div>
-        <button class="side-link" data-view="profile"><i data-lucide="user-round"></i><span class="side-text">Profile</span></button>
-        <button class="side-link" data-view="settings"><i data-lucide="settings"></i><span class="side-text">Settings</span></button>
-        <div class="side-label hidden" data-admin-only>Administration</div>
-        <button class="side-link hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span class="side-text">Admin Panel</span><span class="side-badge hidden" data-maint-badge>MAINT</span></button>
+        <button class="side-link" data-view="docs"><i data-lucide="book-open"></i><span class="side-text">Dokumentasi</span></button>
+        <button class="side-link" data-view="database"><i data-lucide="database"></i><span class="side-text">Status Database</span></button>
+        <div class="side-label">Akun</div>
+        <button class="side-link" data-view="profile"><i data-lucide="user-round"></i><span class="side-text">Profil</span></button>
+        <button class="side-link" data-view="settings"><i data-lucide="settings"></i><span class="side-text">Pengaturan</span></button>
+        <div class="side-label hidden" data-admin-only>Administrasi</div>
+        <button class="side-link hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span class="side-text">Panel Admin</span><span class="side-badge hidden" data-maint-badge>MAINT</span></button>
       </nav>
       <div class="side-footer">
-        <button class="side-link" data-collapse title="Collapse sidebar"><i data-lucide="panel-left-close"></i><span class="side-text">Collapse</span></button>
-        <button class="side-link" data-logout><i data-lucide="log-out"></i><span class="side-text">Logout</span></button>
+        <button class="side-link" data-collapse title="Ciutkan sidebar"><i data-lucide="panel-left-close"></i><span class="side-text">Ciutkan</span></button>
+        <button class="side-link" data-logout><i data-lucide="log-out"></i><span class="side-text">Keluar</span></button>
       </div>
     </aside>
     <div class="sidebar-scrim" data-scrim></div>
 
     <div class="main">
-      <div class="maint-banner hidden" data-admin-maint role="status"><i data-lucide="construction"></i><span><b>Maintenance mode is ON.</b> Only administrators can use the API and dashboard right now.</span><button class="btn btn-sm" data-view="admin">Manage</button></div>
+      <div class="maint-banner hidden" data-admin-maint role="status"><i data-lucide="construction"></i><span><b>Mode pemeliharaan AKTIF.</b> Saat ini hanya administrator yang dapat memakai API dan dashboard.</span><button class="btn btn-sm" data-view="admin">Kelola</button></div>
       <header class="topbar">
-        <button class="btn btn-ghost btn-icon" data-mobile-menu aria-label="Open navigation"><i data-lucide="menu"></i></button>
-        <h1 data-title>Overview</h1>
+        <button class="btn btn-ghost btn-icon" data-mobile-menu aria-label="Buka navigasi"><i data-lucide="menu"></i></button>
+        <h1 data-title>Ringkasan</h1>
         <span class="updated" data-updated></span>
-        <button class="btn btn-ghost btn-icon" data-refresh aria-label="Refresh data" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+        <button class="btn btn-ghost btn-icon" data-refresh aria-label="Muat ulang data" title="Muat ulang"><i data-lucide="refresh-cw"></i></button>
         <div class="topbar-theme" data-theme-switch></div>
-        <button class="avatar" data-view="profile" style="border:0;cursor:pointer" aria-label="Profile" data-avatar>?</button>
+        <button class="avatar" data-view="profile" style="border:0;cursor:pointer" aria-label="Profil" data-avatar>?</button>
       </header>
 
       <main class="content">
         <!-- OVERVIEW -->
         <section class="view" data-view-panel="overview">
-          <div class="section-title"><div><h2 data-greeting>Overview</h2><p>Live statistics from Neon PostgreSQL. Auto-refreshes every 15 seconds.</p></div>
-            <button class="btn btn-sm" data-goto="api-keys"><i data-lucide="plus"></i> New API key</button></div>
+          <div class="section-title"><div><h2 data-greeting>Ringkasan</h2><p>Statistik langsung dari Neon PostgreSQL. Diperbarui otomatis setiap 15 detik.</p></div>
+            <button class="btn btn-sm" data-goto="api-keys"><i data-lucide="plus"></i> API key baru</button></div>
           <div class="grid grid-4 stats-mobile-2" data-stats>
-            <div class="card stat-card hover"><div class="stat-top">Total API Requests <i data-lucide="activity"></i></div><b data-s="total_requests" class="skeleton">000</b><small data-s-sub="requests_today"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Active API Keys <i data-lucide="key-round"></i></div><b data-s="active_api_keys" class="skeleton">000</b><small data-s-sub="total_api_keys"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Total Endpoints <i data-lucide="waypoints"></i></div><b data-s="total_endpoints" class="skeleton">000</b><small data-s-sub="active_endpoints"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Avg Response Time <i data-lucide="timer"></i></div><b data-s="average_response_time" class="skeleton">000</b><small>milliseconds</small></div>
-            <div class="card stat-card hover"><div class="stat-top">Successful Requests <i data-lucide="circle-check"></i></div><b data-s="successful_requests" class="skeleton">000</b><small data-s-sub="success_rate"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Failed Requests <i data-lucide="circle-x"></i></div><b data-s="failed_requests" class="skeleton">000</b><small>HTTP 4xx / 5xx</small></div>
-            <div class="card stat-card hover"><div class="stat-top">Server Status <i data-lucide="server"></i></div><b data-server-status class="skeleton">ONLINE</b><small data-server-sub></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Total Request API <i data-lucide="activity"></i></div><b data-s="total_requests" class="skeleton">000</b><small data-s-sub="requests_today"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">API Key Aktif <i data-lucide="key-round"></i></div><b data-s="active_api_keys" class="skeleton">000</b><small data-s-sub="total_api_keys"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Total Endpoint <i data-lucide="waypoints"></i></div><b data-s="total_endpoints" class="skeleton">000</b><small data-s-sub="active_endpoints"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Rata-rata Waktu Respons <i data-lucide="timer"></i></div><b data-s="average_response_time" class="skeleton">000</b><small>milidetik</small></div>
+            <div class="card stat-card hover"><div class="stat-top">Request Berhasil <i data-lucide="circle-check"></i></div><b data-s="successful_requests" class="skeleton">000</b><small data-s-sub="success_rate"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Request Gagal <i data-lucide="circle-x"></i></div><b data-s="failed_requests" class="skeleton">000</b><small>HTTP 4xx / 5xx</small></div>
+            <div class="card stat-card hover"><div class="stat-top">Status Server <i data-lucide="server"></i></div><b data-server-status class="skeleton">ONLINE</b><small data-server-sub></small></div>
             <div class="card stat-card hover"><div class="stat-top">Database <i data-lucide="database"></i></div><b data-db-status class="skeleton">ONLINE</b><small data-db-sub></small></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="chart-line"></i> API usage · last 14 days</div><button class="btn btn-sm btn-ghost" data-goto="usage">Details <i data-lucide="arrow-right"></i></button></div>
-            <div class="chart-box"><canvas id="overview-chart" aria-label="API usage chart"></canvas></div>
+            <div class="card-header"><div class="card-title"><i data-lucide="chart-line"></i> Penggunaan API · 14 hari terakhir</div><button class="btn btn-sm btn-ghost" data-goto="usage">Detail <i data-lucide="arrow-right"></i></button></div>
+            <div class="chart-box"><canvas id="overview-chart" aria-label="Grafik penggunaan API"></canvas></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="history"></i> Recent API requests</div><button class="btn btn-sm btn-ghost" data-goto="logs">All logs <i data-lucide="arrow-right"></i></button></div>
+            <div class="card-header"><div class="card-title"><i data-lucide="history"></i> Request API terbaru</div><button class="btn btn-sm btn-ghost" data-goto="logs">Semua log <i data-lucide="arrow-right"></i></button></div>
             <div data-recent></div>
           </div>
         </section>
 
         <!-- API KEYS -->
         <section class="view" data-view-panel="api-keys">
-          <div class="section-title"><div><h2>API Keys</h2><p>AYAKASYNC keys authenticate your requests. Only a SHA-256 hash is stored — the full key is shown once.</p></div></div>
+          <div class="section-title"><div><h2>API Key</h2><p>Key AYAKASYNC mengautentikasi request Anda. Hanya hash SHA-256 yang disimpan — key lengkap ditampilkan satu kali.</p></div></div>
           <form class="card" id="create-key-form" novalidate>
-            <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Generate API Key</div>
+            <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Buat API Key</div>
             <div class="input-group">
-              <input class="input" name="name" placeholder="Key name, e.g. Production server" maxlength="60" required aria-label="API key name">
-              <select class="input" name="expires" style="max-width:200px" aria-label="Expiry">
-                <option value="">Never expires</option><option value="7">Expires in 7 days</option><option value="30">Expires in 30 days</option>
-                <option value="90">Expires in 90 days</option><option value="365">Expires in 1 year</option>
+              <input class="input" name="name" placeholder="Nama key, mis. Server produksi" maxlength="60" required aria-label="Nama API key">
+              <select class="input" name="expires" style="max-width:200px" aria-label="Masa berlaku">
+                <option value="">Tidak pernah kedaluwarsa</option><option value="7">Berlaku 7 hari</option><option value="30">Berlaku 30 hari</option>
+                <option value="90">Berlaku 90 hari</option><option value="365">Berlaku 1 tahun</option>
               </select>
-              <button class="btn btn-primary" type="submit"><i data-lucide="sparkles"></i> Generate API Key</button>
+              <button class="btn btn-primary" type="submit"><i data-lucide="sparkles"></i> Buat API Key</button>
             </div>
           </form>
-          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="list"></i> Your keys</div><span class="muted" data-key-count></span></div><div data-keys></div></div>
+          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="list"></i> Key Anda</div><span class="muted" data-key-count></span></div><div data-keys></div></div>
         </section>
 
         <!-- ENDPOINTS -->
         <section class="view" data-view-panel="endpoints">
-          <div class="section-title"><div><h2>Endpoints</h2><p data-ep-summary>Loading…</p></div><a class="btn btn-sm" href="/endpoints.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Public catalogue</a></div>
-          <div class="toolbar"><input class="input grow" type="search" placeholder="Search endpoints…" data-ep-search aria-label="Search endpoints"></div>
+          <div class="section-title"><div><h2>Endpoint</h2><p data-ep-summary>Memuat…</p></div><a class="btn btn-sm" href="/endpoints.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Katalog publik</a></div>
+          <div class="toolbar"><input class="input grow" type="search" placeholder="Cari endpoint…" data-ep-search aria-label="Cari endpoint"></div>
           <div class="cat-filter" data-ep-cats></div>
           <div class="ep-list" data-ep-list></div>
         </section>
 
         <!-- USAGE -->
         <section class="view" data-view-panel="usage">
-          <div class="section-title"><div><h2>API Usage</h2><p>Aggregated from the api_usage_daily table.</p></div>
-            <select class="input" data-usage-days style="width:auto" aria-label="Range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+          <div class="section-title"><div><h2>Penggunaan API</h2><p>Dihitung dari tabel api_usage_daily.</p></div>
+            <select class="input" data-usage-days style="width:auto" aria-label="Rentang"><option value="7">7 hari terakhir</option><option value="14" selected>14 hari terakhir</option><option value="30">30 hari terakhir</option><option value="90">90 hari terakhir</option></select></div>
           <div class="grid grid-3">
-            <div class="card stat-card"><div class="stat-top">Total requests <i data-lucide="activity"></i></div><b data-u="total" class="skeleton">000</b></div>
-            <div class="card stat-card"><div class="stat-top">Successful <i data-lucide="circle-check"></i></div><b data-u="success" class="skeleton">000</b></div>
-            <div class="card stat-card"><div class="stat-top">Failed <i data-lucide="circle-x"></i></div><b data-u="failed" class="skeleton">000</b></div>
+            <div class="card stat-card"><div class="stat-top">Total request <i data-lucide="activity"></i></div><b data-u="total" class="skeleton">000</b></div>
+            <div class="card stat-card"><div class="stat-top">Berhasil <i data-lucide="circle-check"></i></div><b data-u="success" class="skeleton">000</b></div>
+            <div class="card stat-card"><div class="stat-top">Gagal <i data-lucide="circle-x"></i></div><b data-u="failed" class="skeleton">000</b></div>
           </div>
-          <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar"></i> Usage by date</div><div class="chart-box"><canvas id="usage-chart"></canvas></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar"></i> Penggunaan per tanggal</div><div class="chart-box"><canvas id="usage-chart"></canvas></div></div>
           <div class="grid grid-2">
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-bar"></i> Usage by endpoint</div><div class="chart-box"><canvas id="endpoint-chart"></canvas></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="table"></i> Endpoint breakdown</div><div data-usage-table></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-bar"></i> Penggunaan per endpoint</div><div class="chart-box"><canvas id="endpoint-chart"></canvas></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="table"></i> Rincian endpoint</div><div data-usage-table></div></div>
           </div>
         </section>
 
         <!-- LOGS -->
         <section class="view" data-view-panel="logs">
-          <div class="section-title"><div><h2>Request Logs</h2><p>Every request is stored without keys, headers or secrets.</p></div></div>
+          <div class="section-title"><div><h2>Log Request</h2><p>Setiap request disimpan tanpa key, header, atau data rahasia.</p></div></div>
           <form class="card toolbar" id="log-filters">
-            <input class="input grow" type="search" name="search" placeholder="Search request id, route or error code" aria-label="Search logs">
-            <select class="input" name="endpoint" aria-label="Endpoint"><option value="">All endpoints</option></select>
-            <select class="input" name="status" aria-label="Status"><option value="">All statuses</option><option value="success">Success</option><option value="failed">Failed</option><option value="400">400</option><option value="401">401</option><option value="403">403</option><option value="404">404</option><option value="429">429</option><option value="500">500</option><option value="502">502</option><option value="503">503</option></select>
-            <input class="input" type="date" name="from" aria-label="From date">
-            <input class="input" type="date" name="to" aria-label="To date">
-            <button class="btn btn-primary" type="submit"><i data-lucide="filter"></i> Apply</button>
-            <button class="btn" type="reset"><i data-lucide="x"></i> Reset</button>
+            <input class="input grow" type="search" name="search" placeholder="Cari request id, rute, atau kode error" aria-label="Cari log">
+            <select class="input" name="endpoint" aria-label="Endpoint"><option value="">Semua endpoint</option></select>
+            <select class="input" name="status" aria-label="Status"><option value="">Semua status</option><option value="success">Berhasil</option><option value="failed">Gagal</option><option value="400">400</option><option value="401">401</option><option value="403">403</option><option value="404">404</option><option value="429">429</option><option value="500">500</option><option value="502">502</option><option value="503">503</option></select>
+            <input class="input" type="date" name="from" aria-label="Dari tanggal">
+            <input class="input" type="date" name="to" aria-label="Sampai tanggal">
+            <button class="btn btn-primary" type="submit"><i data-lucide="filter"></i> Terapkan</button>
+            <button class="btn" type="reset"><i data-lucide="x"></i> Atur ulang</button>
           </form>
           <div class="card"><div data-logs></div><div class="pagination" data-pagination></div></div>
         </section>
 
         <!-- PLAYGROUND -->
         <section class="view" data-view-panel="playground">
-          <div class="section-title"><div><h2>API Playground</h2><p>Each endpoint has its own form and URL input. Submit sends a real request to the backend.</p></div></div>
+          <div class="section-title"><div><h2>API Playground</h2><p>Setiap endpoint memiliki form dan input URL sendiri. Tombol kirim mengirim request sungguhan ke backend.</p></div></div>
           <div class="pg-layout">
             <div class="pg-side">
-              <input class="input" type="search" placeholder="Filter endpoints…" data-pg-search style="margin-bottom:10px" aria-label="Filter endpoints">
+              <input class="input" type="search" placeholder="Saring endpoint…" data-pg-search style="margin-bottom:10px" aria-label="Saring endpoint">
               <div class="ep-list" data-pg-list></div>
             </div>
-            <div data-pg-mount><div class="empty"><i data-lucide="mouse-pointer-click"></i>Select an endpoint to start.</div></div>
+            <div data-pg-mount><div class="empty"><i data-lucide="mouse-pointer-click"></i>Pilih endpoint untuk memulai.</div></div>
           </div>
         </section>
 
         <!-- DOCS -->
         <section class="view" data-view-panel="docs">
-          <div class="section-title"><div><h2>Documentation</h2><p>Quick reference for this deployment.</p></div><a class="btn btn-primary btn-sm" href="/documentation.html" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Full documentation</a></div>
+          <div class="section-title"><div><h2>Dokumentasi</h2><p>Referensi cepat untuk deployment ini.</p></div><a class="btn btn-primary btn-sm" href="/documentation.html" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Dokumentasi lengkap</a></div>
           <div class="grid grid-2">
-            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="globe"></i> Base URL</div><div class="route-line"><span data-base-url></span><button class="btn btn-sm btn-ghost" style="margin-left:auto" data-copy-base><i data-lucide="copy"></i></button></div><p class="muted" style="margin-top:10px;font-size:13px">Resolved by the server from APP_URL → VERCEL_URL → localhost.</p></div>
-            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="lock"></i> Authentication</div><div class="code"><pre>Authorization: Bearer YOUR_API_KEY
-X-API-Key: YOUR_API_KEY</pre></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="globe"></i> Base URL</div><div class="route-line"><span data-base-url></span><button class="btn btn-sm btn-ghost" style="margin-left:auto" data-copy-base><i data-lucide="copy"></i></button></div><p class="muted" style="margin-top:10px;font-size:13px">Ditentukan server dari APP_URL → VERCEL_URL → localhost.</p></div>
+            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="lock"></i> Autentikasi</div><div class="code"><pre>Authorization: Bearer API_KEY_ANDA
+X-API-Key: API_KEY_ANDA</pre></div></div>
           </div>
-          <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="code"></i> Quick start</div><div data-doc-code></div></div>
+          <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="code"></i> Mulai cepat</div><div data-doc-code></div></div>
           <div class="grid grid-3">
-            <a class="card hover" href="/documentation.html#error-codes" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="octagon-alert"></i></div><b>Error codes</b><p class="muted" style="font-size:13px">All error codes and HTTP statuses.</p></a>
-            <a class="card hover" href="/documentation.html#rate-limits" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="gauge"></i></div><b>Rate limits</b><p class="muted" style="font-size:13px">Per-key limits and headers.</p></a>
-            <a class="card hover" href="/documentation.html#providers" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="plug"></i></div><b>Provider setup</b><p class="muted" style="font-size:13px">Enable download endpoints.</p></a>
+            <a class="card hover" href="/documentation.html#error-codes" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="octagon-alert"></i></div><b>Kode error</b><p class="muted" style="font-size:13px">Semua kode error dan status HTTP.</p></a>
+            <a class="card hover" href="/documentation.html#rate-limits" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="gauge"></i></div><b>Batas request</b><p class="muted" style="font-size:13px">Batas per key dan header-nya.</p></a>
+            <a class="card hover" href="/documentation.html#providers" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="plug"></i></div><b>Pengaturan provider</b><p class="muted" style="font-size:13px">Aktifkan endpoint download.</p></a>
           </div>
         </section>
 
         <!-- DATABASE -->
         <section class="view" data-view-panel="database">
-          <div class="section-title"><div><h2>Database Status</h2><p>Real connectivity check against Neon PostgreSQL. The connection string is never shown.</p></div><button class="btn btn-sm" data-db-check><i data-lucide="refresh-cw"></i> Check now</button></div>
+          <div class="section-title"><div><h2>Status Database</h2><p>Pemeriksaan koneksi sungguhan ke Neon PostgreSQL. Connection string tidak pernah ditampilkan.</p></div><button class="btn btn-sm" data-db-check><i data-lucide="refresh-cw"></i> Periksa sekarang</button></div>
           <div class="grid grid-2">
-            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="database"></i> Connection</div><div data-db-info></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="sigma"></i> Totals</div><div data-db-totals></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="database"></i> Koneksi</div><div data-db-info></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="sigma"></i> Total</div><div data-db-totals></div></div>
           </div>
         </section>
 
         <!-- STATISTICS -->
         <section class="view" data-view-panel="statistics">
-          <div class="section-title"><div><h2>Statistics</h2><p>Computed live from your request log (api_requests). Auto-refreshes every 30 seconds.</p></div>
-            <select class="input" data-stats-days style="width:auto" aria-label="Range"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+          <div class="section-title"><div><h2>Statistik</h2><p>Dihitung langsung dari log request Anda (api_requests). Diperbarui otomatis setiap 30 detik.</p></div>
+            <select class="input" data-stats-days style="width:auto" aria-label="Rentang"><option value="1">24 jam terakhir</option><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option></select></div>
           <div class="grid grid-4 stats-mobile-2">
-            <div class="card stat-card hover"><div class="stat-top">Requests <i data-lucide="activity"></i></div><b data-st="total" class="skeleton">000</b><small data-st-sub="total"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Success rate <i data-lucide="circle-check"></i></div><b data-st="success_rate" class="skeleton">000</b><small data-st-sub="success_rate"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">Median latency <i data-lucide="timer"></i></div><b data-st="p50_ms" class="skeleton">000</b><small data-st-sub="p50_ms"></small></div>
-            <div class="card stat-card hover"><div class="stat-top">p95 latency <i data-lucide="gauge"></i></div><b data-st="p95_ms" class="skeleton">000</b><small data-st-sub="p95_ms"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Request <i data-lucide="activity"></i></div><b data-st="total" class="skeleton">000</b><small data-st-sub="total"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Tingkat keberhasilan <i data-lucide="circle-check"></i></div><b data-st="success_rate" class="skeleton">000</b><small data-st-sub="success_rate"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Latensi median <i data-lucide="timer"></i></div><b data-st="p50_ms" class="skeleton">000</b><small data-st-sub="p50_ms"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Latensi p95 <i data-lucide="gauge"></i></div><b data-st="p95_ms" class="skeleton">000</b><small data-st-sub="p95_ms"></small></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="clock"></i> Requests · last 24 hours (your local time)</div></div>
-            <div class="chart-box"><canvas id="stats-hourly" aria-label="Hourly requests chart"></canvas></div>
+            <div class="card-header"><div class="card-title"><i data-lucide="clock"></i> Request · 24 jam terakhir (waktu lokal Anda)</div></div>
+            <div class="chart-box"><canvas id="stats-hourly" aria-label="Grafik request per jam"></canvas></div>
           </div>
           <div class="grid grid-3">
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-pie"></i> By platform</div><div class="chart-box sm"><canvas id="stats-category"></canvas></div><div data-empty-for="stats-category"></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="hash"></i> Status codes</div><div class="chart-box sm"><canvas id="stats-status"></canvas></div><div data-empty-for="stats-status"></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar-days"></i> By weekday</div><div class="chart-box sm"><canvas id="stats-weekday"></canvas></div><div data-empty-for="stats-weekday"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-pie"></i> Per platform</div><div class="chart-box sm"><canvas id="stats-category"></canvas></div><div data-empty-for="stats-category"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="hash"></i> Kode status</div><div class="chart-box sm"><canvas id="stats-status"></canvas></div><div data-empty-for="stats-status"></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar-days"></i> Per hari</div><div class="chart-box sm"><canvas id="stats-weekday"></canvas></div><div data-empty-for="stats-weekday"></div></div>
           </div>
-          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="trophy"></i> Top endpoints</div></div><div data-stats-endpoints></div></div>
+          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="trophy"></i> Endpoint teratas</div></div><div data-stats-endpoints></div></div>
           <div class="grid grid-3">
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Requests per API key</div><div data-stats-keys></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="split"></i> Request source</div><div data-stats-source></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="octagon-alert"></i> Most frequent errors</div><div data-stats-errors></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Request per API key</div><div data-stats-keys></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="split"></i> Sumber request</div><div data-stats-source></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="octagon-alert"></i> Error paling sering</div><div data-stats-errors></div></div>
           </div>
         </section>
 
         <!-- ADMIN -->
         <section class="view" data-view-panel="admin">
-          <div class="section-title"><div><h2>Admin Panel</h2><p>Platform-wide controls. Visible only to administrators; every action is verified on the server.</p></div></div>
+          <div class="section-title"><div><h2>Panel Admin</h2><p>Kontrol seluruh platform. Hanya terlihat oleh administrator; setiap aksi diverifikasi di server.</p></div></div>
           <div class="card maint-card" data-maint-card>
             <div class="maint-head">
               <div class="icon-box"><i data-lucide="construction"></i></div>
               <div style="flex:1;min-width:0">
-                <div class="card-title">Maintenance mode <span class="badge" data-maint-state>—</span></div>
-                <p class="muted" style="font-size:13.5px;margin-top:4px">When enabled, every non-admin request to the API, dashboard and registration returns <code class="inline-code">503 MAINTENANCE_MODE</code>. Administrators keep full access.</p>
+                <div class="card-title">Mode pemeliharaan <span class="badge" data-maint-state>—</span></div>
+                <p class="muted" style="font-size:13.5px;margin-top:4px">Saat diaktifkan, setiap request non-admin ke API, dashboard, dan pendaftaran akan mengembalikan <code class="inline-code">503 MAINTENANCE_MODE</code>. Administrator tetap memiliki akses penuh.</p>
               </div>
             </div>
-            <div class="field" style="margin-top:14px"><label for="maint-msg">Message shown to users</label>
-              <textarea class="input" id="maint-msg" rows="2" maxlength="300" placeholder="AYAKA API is undergoing scheduled maintenance…"></textarea></div>
+            <div class="field" style="margin-top:14px"><label for="maint-msg">Pesan yang ditampilkan ke pengguna</label>
+              <textarea class="input" id="maint-msg" rows="2" maxlength="300" placeholder="AYAKA API sedang menjalani pemeliharaan terjadwal…"></textarea></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-              <button class="btn btn-lg maint-toggle" data-maint-toggle><i data-lucide="power"></i> <span>Enable maintenance</span></button>
-              <button class="btn" data-maint-save><i data-lucide="save"></i> Save message</button>
+              <button class="btn btn-lg maint-toggle" data-maint-toggle><i data-lucide="power"></i> <span>Aktifkan pemeliharaan</span></button>
+              <button class="btn" data-maint-save><i data-lucide="save"></i> Simpan pesan</button>
               <span class="muted" style="font-size:12.5px" data-maint-meta></span>
             </div>
           </div>
           <div class="grid grid-4 stats-mobile-2" data-admin-stats>
-            <div class="card stat-card"><div class="stat-top">Users <i data-lucide="users"></i></div><b data-a="users" class="skeleton">000</b><small data-a-sub="users"></small></div>
-            <div class="card stat-card"><div class="stat-top">Active API keys <i data-lucide="key-round"></i></div><b data-a="active_api_keys" class="skeleton">000</b><small data-a-sub="active_api_keys"></small></div>
-            <div class="card stat-card"><div class="stat-top">Requests today <i data-lucide="activity"></i></div><b data-a="requests_today" class="skeleton">000</b><small data-a-sub="requests_today"></small></div>
-            <div class="card stat-card"><div class="stat-top">Active endpoints <i data-lucide="waypoints"></i></div><b data-a="active_endpoints" class="skeleton">000</b><small data-a-sub="active_endpoints"></small></div>
+            <div class="card stat-card"><div class="stat-top">Pengguna <i data-lucide="users"></i></div><b data-a="users" class="skeleton">000</b><small data-a-sub="users"></small></div>
+            <div class="card stat-card"><div class="stat-top">API key aktif <i data-lucide="key-round"></i></div><b data-a="active_api_keys" class="skeleton">000</b><small data-a-sub="active_api_keys"></small></div>
+            <div class="card stat-card"><div class="stat-top">Request hari ini <i data-lucide="activity"></i></div><b data-a="requests_today" class="skeleton">000</b><small data-a-sub="requests_today"></small></div>
+            <div class="card stat-card"><div class="stat-top">Endpoint aktif <i data-lucide="waypoints"></i></div><b data-a="active_endpoints" class="skeleton">000</b><small data-a-sub="active_endpoints"></small></div>
           </div>
           <div class="grid grid-2">
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-line"></i> Platform requests · 14 days</div><div class="chart-box"><canvas id="admin-chart"></canvas></div></div>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="crown"></i> Most active users · 14 days</div><div data-admin-top></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-line"></i> Request platform · 14 hari</div><div class="chart-box"><canvas id="admin-chart"></canvas></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="crown"></i> Pengguna paling aktif · 14 hari</div><div data-admin-top></div></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title"><i data-lucide="users"></i> Users</div><span class="muted" data-admin-count></span></div>
+            <div class="card-header"><div class="card-title"><i data-lucide="users"></i> Pengguna</div><span class="muted" data-admin-count></span></div>
             <form class="toolbar" data-admin-filter style="margin-bottom:12px">
-              <input class="input grow" type="search" name="search" placeholder="Search name, username or email" aria-label="Search users">
-              <select class="input" name="role" aria-label="Role" style="width:auto"><option value="">All roles</option><option value="admin">Admins</option><option value="user">Users</option></select>
-              <button class="btn" type="submit"><i data-lucide="search"></i> Search</button>
+              <input class="input grow" type="search" name="search" placeholder="Cari nama, username, atau email" aria-label="Cari pengguna">
+              <select class="input" name="role" aria-label="Peran" style="width:auto"><option value="">Semua peran</option><option value="admin">Admin</option><option value="user">Pengguna</option></select>
+              <button class="btn" type="submit"><i data-lucide="search"></i> Cari</button>
             </form>
             <div data-admin-users></div>
             <div class="pagination" data-admin-pages></div>
@@ -261,111 +261,111 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
 
         <!-- PROFILE -->
         <section class="view" data-view-panel="profile">
-          <div class="section-title"><div><h2>Profile</h2><p>Manage your personal information.</p></div></div>
+          <div class="section-title"><div><h2>Profil</h2><p>Kelola informasi pribadi Anda.</p></div></div>
           <div class="grid grid-2">
             <form class="card" id="profile-form" novalidate>
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="user-round"></i> Profile Settings</div>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="user-round"></i> Pengaturan Profil</div>
               <div class="avatar-editor">
                 <div class="avatar avatar-xl" data-avatar-preview>?</div>
                 <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
                   <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <label class="btn btn-sm" for="pf-file"><i data-lucide="image-up"></i> Upload photo</label>
-                    <button type="button" class="btn btn-sm btn-ghost" data-avatar-remove><i data-lucide="trash-2"></i> Remove</button>
+                    <label class="btn btn-sm" for="pf-file"><i data-lucide="image-up"></i> Unggah foto</label>
+                    <button type="button" class="btn btn-sm btn-ghost" data-avatar-remove><i data-lucide="trash-2"></i> Hapus</button>
                   </div>
                   <input id="pf-file" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" data-avatar-file>
-                  <span class="input-hint">PNG, JPEG or WebP. Cropped to a 256×256 square and stored in the database.</span>
+                  <span class="input-hint">PNG, JPEG, atau WebP. Dipotong menjadi persegi 256×256 dan disimpan di database.</span>
                 </div>
               </div>
-              <div class="field"><label for="pf-name">Display name</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
-              <div class="field"><label for="pf-username">Username</label><input class="input" id="pf-username" name="username" maxlength="40" autocomplete="username" placeholder="e.g. olpi.store"><span class="input-hint">3-40 characters. You can log in with your username or email.</span></div>
+              <div class="field"><label for="pf-name">Nama tampilan</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
+              <div class="field"><label for="pf-username">Username</label><input class="input" id="pf-username" name="username" maxlength="40" autocomplete="username" placeholder="mis. olpi.store"><span class="input-hint">3-40 karakter. Anda bisa masuk dengan username atau email.</span></div>
               <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" name="email" type="email" maxlength="254" required></div>
-              <div class="field"><label for="pf-bio">Bio</label><textarea class="input" id="pf-bio" name="bio" rows="3" maxlength="300" placeholder="A short description about you"></textarea><span class="input-hint" data-bio-count>0 / 300</span></div>
-              <div class="field"><label for="pf-avatar">Or use an image URL (https)</label><input class="input" id="pf-avatar" name="avatar_url" type="url" placeholder="https://…" maxlength="500"></div>
-              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save profile</button>
-              <span class="input-hint" style="display:block;margin-top:10px">Saved permanently to your account — it stays after refresh, logout and on every device.</span>
+              <div class="field"><label for="pf-bio">Bio</label><textarea class="input" id="pf-bio" name="bio" rows="3" maxlength="300" placeholder="Deskripsi singkat tentang Anda"></textarea><span class="input-hint" data-bio-count>0 / 300</span></div>
+              <div class="field"><label for="pf-avatar">Atau gunakan URL gambar (https)</label><input class="input" id="pf-avatar" name="avatar_url" type="url" placeholder="https://…" maxlength="500"></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Simpan profil</button>
+              <span class="input-hint" style="display:block;margin-top:10px">Tersimpan permanen di akun Anda — tetap ada setelah refresh, logout, dan di semua perangkat.</span>
             </form>
-            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="id-card"></i> Account</div><dl class="kv" data-account></dl></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="id-card"></i> Akun</div><dl class="kv" data-account></dl></div>
           </div>
         </section>
 
         <!-- SETTINGS -->
         <section class="view" data-view-panel="settings">
-          <div class="section-title"><div><h2>Settings</h2><p>Preferences are stored in the user_settings table.</p></div></div>
+          <div class="section-title"><div><h2>Pengaturan</h2><p>Preferensi disimpan di tabel user_settings.</p></div></div>
           <div class="grid grid-2">
             <form class="card" id="prefs-form">
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="palette"></i> Theme &amp; Preferences</div>
-              <div class="field"><label for="st-theme">Theme</label><select class="input" id="st-theme" name="theme"><option value="system">System (follow device)</option><option value="dark">Dark (monochrome)</option><option value="light">Light (monochrome)</option></select></div>
-              <div class="field"><label for="st-tz">Timezone</label><select class="input" id="st-tz" name="timezone"></select></div>
-              <div class="field"><label class="checkbox"><span class="switch"><input type="checkbox" name="notification_enabled"><span></span></span> In-app notifications for background events</label></div>
-              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save preferences</button>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="palette"></i> Tema &amp; Preferensi</div>
+              <div class="field"><label for="st-theme">Tema</label><select class="input" id="st-theme" name="theme"><option value="system">Sistem (ikuti perangkat)</option><option value="dark">Gelap (monokrom)</option><option value="light">Terang (monokrom)</option></select></div>
+              <div class="field"><label for="st-tz">Zona waktu</label><select class="input" id="st-tz" name="timezone"></select></div>
+              <div class="field"><label class="checkbox"><span class="switch"><input type="checkbox" name="notification_enabled"><span></span></span> Notifikasi dalam aplikasi untuk aktivitas latar belakang</label></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Simpan preferensi</button>
             </form>
             <form class="card" id="key-settings-form">
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> API Key Settings</div>
-              <div class="field"><label for="st-exp">Default expiry for new keys</label>
-                <select class="input" id="st-exp" name="default_key_expiry_days"><option value="">Never expires</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
-              <p class="muted" style="font-size:13px;margin-bottom:14px">Rate limit: <b data-rate-limit>—</b> requests/minute per key · Max keys: <b data-max-keys>—</b></p>
-              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save key settings</button>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Pengaturan API Key</div>
+              <div class="field"><label for="st-exp">Masa berlaku default untuk key baru</label>
+                <select class="input" id="st-exp" name="default_key_expiry_days"><option value="">Tidak pernah kedaluwarsa</option><option value="7">7 hari</option><option value="30">30 hari</option><option value="90">90 hari</option><option value="365">1 tahun</option></select></div>
+              <p class="muted" style="font-size:13px;margin-bottom:14px">Batas request: <b data-rate-limit>—</b> request/menit per key · Maks. key: <b data-max-keys>—</b></p>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Simpan pengaturan key</button>
             </form>
             <form class="card" id="password-form" novalidate>
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="lock-keyhole"></i> <span data-pw-title>Change Password</span></div>
-              <p class="muted hidden" style="font-size:13px;margin-bottom:12px" data-pw-note>Your account was created with GitHub. Set a password to also log in with your email or username.</p>
-              <div class="field" data-current-pw><label for="cp-current">Current password</label><input class="input" id="cp-current" name="current_password" type="password" autocomplete="current-password" required></div>
-              <div class="field"><label for="cp-new">New password</label><input class="input" id="cp-new" name="new_password" type="password" autocomplete="new-password" required minlength="8"><span class="input-hint">8+ characters, letters and numbers. Other sessions will be signed out.</span></div>
-              <div class="field"><label for="cp-confirm">Confirm new password</label><input class="input" id="cp-confirm" name="confirm" type="password" autocomplete="new-password" required></div>
-              <button class="btn btn-primary" type="submit"><i data-lucide="key"></i> Update password</button>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="lock-keyhole"></i> <span data-pw-title>Ubah Password</span></div>
+              <p class="muted hidden" style="font-size:13px;margin-bottom:12px" data-pw-note>Akun Anda dibuat dengan GitHub. Atur password agar bisa juga masuk dengan email atau username.</p>
+              <div class="field" data-current-pw><label for="cp-current">Password saat ini</label><input class="input" id="cp-current" name="current_password" type="password" autocomplete="current-password" required></div>
+              <div class="field"><label for="cp-new">Password baru</label><input class="input" id="cp-new" name="new_password" type="password" autocomplete="new-password" required minlength="8"><span class="input-hint">Minimal 8 karakter, huruf dan angka. Sesi lain akan dikeluarkan.</span></div>
+              <div class="field"><label for="cp-confirm">Konfirmasi password baru</label><input class="input" id="cp-confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="key"></i> Perbarui password</button>
             </form>
             <div class="card">
-              <div class="card-title" style="margin-bottom:14px"><i data-lucide="link"></i> Connected Accounts</div>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="link"></i> Akun Terhubung</div>
               <div class="connected-row">
                 <div class="icon-box"><i data-lucide="github"></i></div>
-                <div style="flex:1;min-width:0"><b>GitHub</b><div class="muted" style="font-size:13px" data-gh-status>Checking…</div></div>
+                <div style="flex:1;min-width:0"><b>GitHub</b><div class="muted" style="font-size:13px" data-gh-status>Memeriksa…</div></div>
                 <div data-gh-action></div>
               </div>
             </div>
             <div class="card">
-              <div class="card-header"><div class="card-title"><i data-lucide="monitor-smartphone"></i> Session Management</div><button class="btn btn-sm btn-danger" data-logout-all><i data-lucide="log-out"></i> Logout all devices</button></div>
+              <div class="card-header"><div class="card-title"><i data-lucide="monitor-smartphone"></i> Manajemen Sesi</div><button class="btn btn-sm btn-danger" data-logout-all><i data-lucide="log-out"></i> Keluar dari semua perangkat</button></div>
               <div data-sessions></div>
             </div>
             <div class="card" style="grid-column:1/-1">
-              <div class="card-title" style="margin-bottom:8px"><i data-lucide="user-x"></i> Account Settings</div>
-              <p class="muted" style="font-size:14px;margin-bottom:14px">Deleting your account permanently removes your profile, API keys, sessions and request logs.</p>
-              <button class="btn btn-danger" data-delete-account><i data-lucide="trash-2"></i> Delete account</button>
+              <div class="card-title" style="margin-bottom:8px"><i data-lucide="user-x"></i> Pengaturan Akun</div>
+              <p class="muted" style="font-size:14px;margin-bottom:14px">Menghapus akun akan menghapus permanen profil, API key, sesi, dan log request Anda.</p>
+              <button class="btn btn-danger" data-delete-account><i data-lucide="trash-2"></i> Hapus akun</button>
             </div>
           </div>
         </section>
       </main>
     </div>
 
-    <nav class="bottom-nav" aria-label="Mobile navigation">
+    <nav class="bottom-nav" aria-label="Navigasi seluler">
       <span class="nav-indicator" aria-hidden="true"></span>
-      <button data-view="overview"><i data-lucide="house"></i><span>Home</span></button>
-      <button data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoints</span></button>
-      <button data-view="statistics"><i data-lucide="chart-pie"></i><span>Stats</span></button>
-      <button data-view="api-keys"><i data-lucide="key-round"></i><span>Keys</span></button>
-      <button data-view="profile"><i data-lucide="user-round"></i><span>Profile</span></button>
+      <button data-view="overview"><i data-lucide="house"></i><span>Beranda</span></button>
+      <button data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoint</span></button>
+      <button data-view="statistics"><i data-lucide="chart-pie"></i><span>Statistik</span></button>
+      <button data-view="api-keys"><i data-lucide="key-round"></i><span>Key</span></button>
+      <button data-view="profile"><i data-lucide="user-round"></i><span>Profil</span></button>
       <button data-open-sheet aria-haspopup="dialog" aria-expanded="false"><i data-lucide="layout-grid"></i><span>Menu</span></button>
     </nav>
 
     <div class="sheet-scrim" data-sheet-scrim></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="All menus" data-sheet>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Semua menu" data-sheet>
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-user" data-sheet-user></div>
-      <div class="sheet-theme"><span>Theme</span><div data-theme-switch></div></div>
+      <div class="sheet-theme"><span>Tema</span><div data-theme-switch></div></div>
       <div class="sheet-grid">
-        <button class="sheet-item" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
-        <button class="sheet-item" data-view="api-keys"><i data-lucide="key-round"></i><span>API Keys</span></button>
-        <button class="sheet-item" data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoints</span></button>
-        <button class="sheet-item" data-view="usage"><i data-lucide="chart-column"></i><span>API Usage</span></button>
-        <button class="sheet-item" data-view="statistics"><i data-lucide="chart-pie"></i><span>Statistics</span></button>
-        <button class="sheet-item" data-view="logs"><i data-lucide="scroll-text"></i><span>Logs</span></button>
+        <button class="sheet-item" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Ringkasan</span></button>
+        <button class="sheet-item" data-view="api-keys"><i data-lucide="key-round"></i><span>API Key</span></button>
+        <button class="sheet-item" data-view="endpoints"><i data-lucide="waypoints"></i><span>Endpoint</span></button>
+        <button class="sheet-item" data-view="usage"><i data-lucide="chart-column"></i><span>Penggunaan</span></button>
+        <button class="sheet-item" data-view="statistics"><i data-lucide="chart-pie"></i><span>Statistik</span></button>
+        <button class="sheet-item" data-view="logs"><i data-lucide="scroll-text"></i><span>Log</span></button>
         <button class="sheet-item" data-view="playground"><i data-lucide="terminal-square"></i><span>Playground</span></button>
-        <button class="sheet-item" data-view="docs"><i data-lucide="book-open"></i><span>Docs</span></button>
+        <button class="sheet-item" data-view="docs"><i data-lucide="book-open"></i><span>Dokumen</span></button>
         <button class="sheet-item" data-view="database"><i data-lucide="database"></i><span>Database</span></button>
-        <button class="sheet-item" data-view="profile"><i data-lucide="user-round"></i><span>Profile</span></button>
-        <button class="sheet-item" data-view="settings"><i data-lucide="settings"></i><span>Settings</span></button>
+        <button class="sheet-item" data-view="profile"><i data-lucide="user-round"></i><span>Profil</span></button>
+        <button class="sheet-item" data-view="settings"><i data-lucide="settings"></i><span>Pengaturan</span></button>
         <button class="sheet-item hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span>Admin</span></button>
       </div>
-      <button class="btn btn-danger" style="width:100%;margin-top:12px" data-logout><i data-lucide="log-out"></i> Logout</button>
+      <button class="btn btn-danger" style="width:100%;margin-top:12px" data-logout><i data-lucide="log-out"></i> Keluar</button>
     </div>
   </div>
 </body>

@@ -35,21 +35,21 @@ export function hostMatches(hostname, allowedDomains) {
 
 // Syntactic validation of a user supplied URL. allowedDomains === null means "any public host".
 export function validateTargetUrl(raw, allowedDomains) {
-  if (!raw || typeof raw !== 'string') throw new ApiError(400, 'MISSING_PARAMETER', 'The url query parameter is required');
+  if (!raw || typeof raw !== 'string') throw new ApiError(400, 'MISSING_PARAMETER', 'Parameter query url wajib diisi');
   const value = raw.trim();
-  if (value.length > MAX_URL_LENGTH) throw new ApiError(400, 'INVALID_URL', 'The provided URL is too long');
+  if (value.length > MAX_URL_LENGTH) throw new ApiError(400, 'INVALID_URL', 'URL yang diberikan terlalu panjang');
   let url;
-  try { url = new URL(value); } catch { throw new ApiError(400, 'INVALID_URL', 'The provided URL is invalid'); }
-  if (!['http:', 'https:'].includes(url.protocol)) throw new ApiError(400, 'INVALID_URL', 'Only http and https URLs are allowed');
-  if (url.username || url.password) throw new ApiError(400, 'INVALID_URL', 'URLs with credentials are not allowed');
-  if (url.port && !['80', '443'].includes(url.port)) throw new ApiError(400, 'INVALID_URL', 'Custom ports are not allowed');
+  try { url = new URL(value); } catch { throw new ApiError(400, 'INVALID_URL', 'URL yang diberikan tidak valid'); }
+  if (!['http:', 'https:'].includes(url.protocol)) throw new ApiError(400, 'INVALID_URL', 'Hanya URL http dan https yang diizinkan');
+  if (url.username || url.password) throw new ApiError(400, 'INVALID_URL', 'URL yang berisi kredensial tidak diizinkan');
+  if (url.port && !['80', '443'].includes(url.port)) throw new ApiError(400, 'INVALID_URL', 'Port kustom tidak diizinkan');
   const host = url.hostname.replace(/^\[|\]$/g, '');
-  if (net.isIP(host)) throw new ApiError(400, 'INVALID_URL', 'IP address URLs are not allowed');
+  if (net.isIP(host)) throw new ApiError(400, 'INVALID_URL', 'URL berupa alamat IP tidak diizinkan');
   if (/^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.lan|.*\.home)$/i.test(host) || !host.includes('.')) {
-    throw new ApiError(400, 'BLOCKED_HOST', 'Internal hostnames are not allowed');
+    throw new ApiError(400, 'BLOCKED_HOST', 'Hostname internal tidak diizinkan');
   }
   if (allowedDomains && !hostMatches(host, allowedDomains)) {
-    throw new ApiError(400, 'INVALID_DOMAIN', `URL domain is not supported by this endpoint. Allowed: ${allowedDomains.join(', ')}`);
+    throw new ApiError(400, 'INVALID_DOMAIN', `Domain URL tidak didukung oleh endpoint ini. Domain yang diizinkan: ${allowedDomains.join(', ')}`);
   }
   url.hash = '';
   return url;
@@ -61,10 +61,10 @@ export async function assertPublicHost(hostname) {
   try {
     records = await dns.lookup(hostname, { all: true, verbatim: true });
   } catch {
-    throw new ApiError(400, 'UNRESOLVABLE_HOST', 'The URL host could not be resolved');
+    throw new ApiError(400, 'UNRESOLVABLE_HOST', 'Host URL tidak dapat di-resolve');
   }
   if (!records.length || records.some((r) => isPrivateIp(r.address))) {
-    throw new ApiError(400, 'BLOCKED_HOST', 'The URL resolves to a private or reserved address');
+    throw new ApiError(400, 'BLOCKED_HOST', 'URL mengarah ke alamat privat atau yang dicadangkan');
   }
   return records;
 }

@@ -17,13 +17,13 @@ export async function meta(req, res) {
     github_login: isGithubConfigured(),
     service: config.serviceName, key_system: config.keySystem, version: config.version, environment: getEnvironmentName(),
     base_url: getBaseUrl(), api_base: `${getBaseUrl()}/api/v1`, rate_limit_per_minute: config.rateLimitPerMinute, max_keys_per_user: config.maxKeysPerUser,
-    auth_headers: ['Authorization: Bearer YOUR_API_KEY', 'X-API-Key: YOUR_API_KEY']
+    auth_headers: ['Authorization: Bearer API_KEY_ANDA', 'X-API-Key: API_KEY_ANDA']
   });
 }
 
 export async function publicStats(req, res) {
   const db = await checkDatabase();
-  if (!db.connected) return sendError(req, res, 503, 'DATABASE_UNAVAILABLE', 'Statistics are unavailable because the database is offline');
+  if (!db.connected) return sendError(req, res, 503, 'DATABASE_UNAVAILABLE', 'Statistik tidak tersedia karena database offline');
   const s = await getPlatformStats();
   sendSuccess(req, res, { total_users: s.total_users, total_api_keys: s.total_api_keys, total_api_requests: s.total_api_requests, total_endpoints: s.total_endpoints, active_endpoints: s.active_endpoints, avg_response_time: s.avg_response_time });
 }

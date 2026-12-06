@@ -14,9 +14,9 @@ export const twitterOEmbed = {
   async post(url) {
     const u = new URL(url);
     const m = u.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{1,25})/);
-    if (!m) throw new ApiError(400, 'INVALID_URL', 'Provide a post URL like https://x.com/user/status/1234567890');
+    if (!m) throw new ApiError(400, 'INVALID_URL', 'Masukkan URL postingan seperti https://x.com/user/status/1234567890');
     const canonical = `https://twitter.com/${m[1]}/status/${m[2]}`;
-    const o = await fetchOEmbed('https://publish.twitter.com/oembed', canonical, { extraParams: { omit_script: 'true', dnt: 'true' }, allowedDomains: ['twitter.com', 'x.com'], notFoundMessage: 'The post was not found, deleted or is protected' });
+    const o = await fetchOEmbed('https://publish.twitter.com/oembed', canonical, { extraParams: { omit_script: 'true', dnt: 'true' }, allowedDomains: ['twitter.com', 'x.com'], notFoundMessage: 'Postingan tidak ditemukan, sudah dihapus, atau diproteksi' });
     const text = String(o.html || '').replace(/<a[^>]*>(.*?)<\/a>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&mdash;.*$/s, '').replace(/\s+/g, ' ').trim();
     return { platform: 'twitter', source_url: url, post_id: m[2], username: m[1], text: text || null, ...pickOEmbed(o) };
   }

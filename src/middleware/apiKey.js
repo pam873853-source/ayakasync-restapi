@@ -6,10 +6,10 @@ import { loadSession } from './auth.js';
 import { ApiError } from '../utils/response.js';
 
 const MESSAGES = {
-  INVALID_API_KEY: 'The API key is invalid',
-  API_KEY_REVOKED: 'The API key has been revoked',
-  API_KEY_INACTIVE: 'The API key is inactive',
-  API_KEY_EXPIRED: 'The API key has expired'
+  INVALID_API_KEY: 'API key tidak valid',
+  API_KEY_REVOKED: 'API key sudah dicabut',
+  API_KEY_INACTIVE: 'API key sedang nonaktif',
+  API_KEY_EXPIRED: 'API key sudah kedaluwarsa'
 };
 
 export function extractApiKey(req) {
@@ -22,7 +22,7 @@ export function extractApiKey(req) {
 export async function authenticateApi(req, res, next) {
   try {
     if (req.query.api_key || req.query.apikey || req.query.key) {
-      throw new ApiError(400, 'API_KEY_IN_URL', 'Never send API keys in the URL. Use the Authorization or X-API-Key header.');
+      throw new ApiError(400, 'API_KEY_IN_URL', 'Jangan pernah mengirim API key di URL. Gunakan header Authorization atau X-API-Key.');
     }
     const plain = extractApiKey(req);
     if (plain) {
@@ -38,6 +38,6 @@ export async function authenticateApi(req, res, next) {
         return next();
       }
     }
-    throw new ApiError(401, 'MISSING_API_KEY', 'An API key is required. Send it as "Authorization: Bearer YOUR_API_KEY" or "X-API-Key".');
+    throw new ApiError(401, 'MISSING_API_KEY', 'API key wajib dikirim. Kirim sebagai "Authorization: Bearer API_KEY_ANDA" atau "X-API-Key".');
   } catch (err) { next(err); }
 }

@@ -9,30 +9,30 @@ export function normalizeEmail(email) {
 
 export function validateEmail(email) {
   const e = normalizeEmail(email);
-  if (!e || e.length > 254 || !EMAIL_RE.test(e)) throw new ApiError(400, 'INVALID_EMAIL', 'Please provide a valid email address');
+  if (!e || e.length > 254 || !EMAIL_RE.test(e)) throw new ApiError(400, 'INVALID_EMAIL', 'Masukkan alamat email yang valid');
   const tld = e.split('.').pop();
-  if (tld.length < 2) throw new ApiError(400, 'INVALID_EMAIL', 'Please provide a valid email address');
+  if (tld.length < 2) throw new ApiError(400, 'INVALID_EMAIL', 'Masukkan alamat email yang valid');
   return e;
 }
 
 export function validatePassword(password) {
   const p = String(password || '');
-  if (p.length < 8 || p.length > 128) throw new ApiError(400, 'WEAK_PASSWORD', 'Password must be 8-128 characters long');
-  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p)) throw new ApiError(400, 'WEAK_PASSWORD', 'Password must contain letters and numbers');
+  if (p.length < 8 || p.length > 128) throw new ApiError(400, 'WEAK_PASSWORD', 'Password harus 8-128 karakter');
+  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p)) throw new ApiError(400, 'WEAK_PASSWORD', 'Password harus berisi huruf dan angka');
   return p;
 }
 
 export function validateName(name) {
   const n = String(name || '').trim().replace(/\s+/g, ' ');
-  if (n.length < 2 || n.length > 80) throw new ApiError(400, 'INVALID_NAME', 'Name must be 2-80 characters long');
-  if (/[<>]/.test(n)) throw new ApiError(400, 'INVALID_NAME', 'Name contains invalid characters');
+  if (n.length < 2 || n.length > 80) throw new ApiError(400, 'INVALID_NAME', 'Nama harus 2-80 karakter');
+  if (/[<>]/.test(n)) throw new ApiError(400, 'INVALID_NAME', 'Nama berisi karakter yang tidak valid');
   return n;
 }
 
 export function validateKeyName(name) {
   const n = String(name || '').trim();
-  if (n.length < 1 || n.length > 60) throw new ApiError(400, 'INVALID_KEY_NAME', 'API key name must be 1-60 characters long');
-  if (/[<>]/.test(n)) throw new ApiError(400, 'INVALID_KEY_NAME', 'API key name contains invalid characters');
+  if (n.length < 1 || n.length > 60) throw new ApiError(400, 'INVALID_KEY_NAME', 'Nama API key harus 1-60 karakter');
+  if (/[<>]/.test(n)) throw new ApiError(400, 'INVALID_KEY_NAME', 'Nama API key berisi karakter yang tidak valid');
   return n;
 }
 
@@ -41,16 +41,16 @@ export function isUuid(v) {
 }
 
 export function requireUuid(v, what = 'id') {
-  if (!isUuid(v)) throw new ApiError(400, 'INVALID_ID', `Invalid ${what}`);
+  if (!isUuid(v)) throw new ApiError(400, 'INVALID_ID', `${what} tidak valid`);
   return v;
 }
 
 export function validateHttpsUrlOptional(v, field = 'url') {
   if (v === null || v === undefined || v === '') return null;
   let u;
-  try { u = new URL(String(v)); } catch { throw new ApiError(400, 'INVALID_URL', `${field} must be a valid URL`); }
-  if (u.protocol !== 'https:') throw new ApiError(400, 'INVALID_URL', `${field} must use https`);
-  if (u.href.length > 500) throw new ApiError(400, 'INVALID_URL', `${field} is too long`);
+  try { u = new URL(String(v)); } catch { throw new ApiError(400, 'INVALID_URL', `${field} harus berupa URL yang valid`); }
+  if (u.protocol !== 'https:') throw new ApiError(400, 'INVALID_URL', `${field} harus memakai https`);
+  if (u.href.length > 500) throw new ApiError(400, 'INVALID_URL', `${field} terlalu panjang`);
   return u.href;
 }
 
@@ -64,11 +64,11 @@ export const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{1,38}[A-Za-z0-9]$/;
 export function validateUsername(username, { optional = false } = {}) {
   if (username === null || username === undefined || String(username).trim() === '') {
     if (optional) return null;
-    throw new ApiError(400, 'INVALID_USERNAME', 'Username is required');
+    throw new ApiError(400, 'INVALID_USERNAME', 'Username wajib diisi');
   }
   const u = String(username).trim().replace(/\s+/g, ' ');
   if (!USERNAME_RE.test(u)) {
-    throw new ApiError(400, 'INVALID_USERNAME', 'Username must be 3-40 characters: letters, numbers, spaces, "_", "." or "-", starting and ending with a letter or number');
+    throw new ApiError(400, 'INVALID_USERNAME', 'Username harus 3-40 karakter: huruf, angka, spasi, "_", "." atau "-", diawali dan diakhiri huruf atau angka');
   }
   return u;
 }
@@ -76,7 +76,7 @@ export function validateUsername(username, { optional = false } = {}) {
 export function validateBio(bio) {
   if (bio === null || bio === undefined) return null;
   const b = String(bio).trim();
-  if (b.length > 300) throw new ApiError(400, 'INVALID_BIO', 'Bio must be at most 300 characters');
+  if (b.length > 300) throw new ApiError(400, 'INVALID_BIO', 'Bio maksimal 300 karakter');
   return b || null;
 }
 
@@ -84,13 +84,13 @@ const AVATAR_MAX_BYTES = 300 * 1024;
 // Accepts "data:image/(png|jpeg|webp);base64,..." and verifies the real file signature.
 export function parseAvatarDataUrl(v) {
   const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
-  if (!m) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar must be a PNG, JPEG or WebP image');
+  if (!m) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar harus berupa gambar PNG, JPEG, atau WebP');
   const buf = Buffer.from(m[2], 'base64');
-  if (!buf.length || buf.length > AVATAR_MAX_BYTES) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar image must be smaller than 300 KB');
+  if (!buf.length || buf.length > AVATAR_MAX_BYTES) throw new ApiError(400, 'INVALID_AVATAR', 'Ukuran gambar avatar harus kurang dari 300 KB');
   const isPng = buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
   const isWebp = buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
   const mime = isPng ? 'image/png' : isJpeg ? 'image/jpeg' : isWebp ? 'image/webp' : null;
-  if (!mime) throw new ApiError(400, 'INVALID_AVATAR', 'Avatar file content is not a valid PNG, JPEG or WebP image');
+  if (!mime) throw new ApiError(400, 'INVALID_AVATAR', 'Isi file avatar bukan gambar PNG, JPEG, atau WebP yang valid');
   return { buffer: buf, mime };
 }

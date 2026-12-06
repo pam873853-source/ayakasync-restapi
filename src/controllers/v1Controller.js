@@ -20,14 +20,14 @@ export function executeEndpoint(ep) {
     try {
       rate = await assertRateLimit({ apiKeyId, userId, limit: config.rateLimitPerMinute });
       if (row && ['maintenance', 'disabled'].includes(row.status)) {
-        throw new ApiError(503, 'ENDPOINT_UNAVAILABLE', `This endpoint is currently ${row.status}`);
+        throw new ApiError(503, 'ENDPOINT_UNAVAILABLE', `Endpoint ini sedang ${row.status}`);
       }
       const target = validateTargetUrl(req.query.url, ep.allowedDomains);
       targetHost = target.hostname;
       if (ep.validate) ep.validate(target.href);
       if (!ep.isConfigured()) {
         throw new ApiError(503, 'PROVIDER_NOT_CONFIGURED',
-          `No provider is configured for ${ep.name} on this server. Required: ${ep.envVars.filter((v) => !process.env[v]).join(', ')}`);
+          `Belum ada provider yang dikonfigurasi untuk ${ep.name} di server ini. Dibutuhkan: ${ep.envVars.filter((v) => !process.env[v]).join(', ')}`);
       }
       data = await ep.run(target.href);
     } catch (err) {
@@ -35,7 +35,7 @@ export function executeEndpoint(ep) {
         status = err.status; errorCode = err.code; errMessage = err.message; errDetails = err.details;
       } else {
         console.error(`[v1] ${req.id} ${ep.slug} unexpected error:`, err?.message || err);
-        status = 500; errorCode = 'INTERNAL_ERROR'; errMessage = 'An unexpected error occurred while processing the request';
+        status = 500; errorCode = 'INTERNAL_ERROR'; errMessage = 'Terjadi kesalahan tak terduga saat memproses request';
       }
     }
 

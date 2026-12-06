@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Documentation — AYAKA API</title>
+  <title>Dokumentasi — AYAKA API</title>
   <meta name="theme-color" content="#080808">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,57 +20,57 @@
     <div class="container">
       <div class="nav-inner">
         <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
-        <nav class="nav-links" aria-label="Primary">
-          <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
-          <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="/#home">Beranda</a><a href="/#features">Fitur</a><a href="/endpoints.html">Endpoints</a>
+          <a href="/documentation.html">Dokumentasi</a><a href="/#pricing">Harga</a>
         </nav>
         <div class="nav-actions">
-          <a href="/login.html" class="btn btn-ghost hide-sm" data-auth="guest">Login</a>
-          <a href="/register.html" class="btn btn-primary hide-sm" data-auth="guest">Get Started</a>
+          <a href="/login.html" class="btn btn-ghost hide-sm" data-auth="guest">Masuk</a>
+          <a href="/register.html" class="btn btn-primary hide-sm" data-auth="guest">Mulai Sekarang</a>
           <a href="/dashboard.html" class="btn btn-primary hidden" data-auth="user"><i data-lucide="layout-dashboard"></i> Dashboard</a>
-          <button class="btn btn-icon nav-toggle" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+          <button class="btn btn-icon nav-toggle" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button>
         </div>
       </div>
       <div class="mobile-menu">
-        <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
-        <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
-        <a href="/login.html" data-auth="guest">Login</a><a href="/register.html" data-auth="guest">Get Started</a>
+        <a href="/#home">Beranda</a><a href="/#features">Fitur</a><a href="/endpoints.html">Endpoints</a>
+        <a href="/documentation.html">Dokumentasi</a><a href="/#pricing">Harga</a>
+        <a href="/login.html" data-auth="guest">Masuk</a><a href="/register.html" data-auth="guest">Mulai Sekarang</a>
         <a href="/dashboard.html" class="hidden" data-auth="user">Dashboard</a>
       </div>
     </div>
   </header>
   <main class="container doc-layout">
-    <nav class="doc-nav" aria-label="Documentation">
-      <div class="side-label">Guide</div>
-      <a href="#introduction">Introduction</a>
-      <a href="#getting-started">Getting Started</a>
-      <a href="#authentication">Authentication</a>
+    <nav class="doc-nav" aria-label="Dokumentasi">
+      <div class="side-label">Panduan</div>
+      <a href="#introduction">Pengenalan</a>
+      <a href="#getting-started">Memulai</a>
+      <a href="#authentication">Autentikasi</a>
       <a href="#api-keys">API Keys</a>
-      <a href="#response-format">Response Format</a>
-      <a href="#error-codes">Error Codes</a>
-      <a href="#rate-limits">Rate Limits</a>
-      <a href="#code-examples">Code Examples</a>
-      <a href="#providers">Provider Setup</a>
-      <div class="side-label">Endpoints</div>
+      <a href="#response-format">Format Respons</a>
+      <a href="#error-codes">Kode Error</a>
+      <a href="#rate-limits">Batas Request</a>
+      <a href="#code-examples">Contoh Kode</a>
+      <a href="#providers">Pengaturan Provider</a>
+      <div class="side-label">Endpoint</div>
       <div id="docs-nav-endpoints" style="display:contents"></div>
     </nav>
     <div class="doc-body">
       <section id="introduction">
-        <span class="kicker">Documentation</span>
-        <h2>Introduction</h2>
-        <p>AYAKA API is a REST platform that exposes social media endpoints (TikTok, Instagram, YouTube, Facebook, X, Pinterest, Threads, SnackVideo, CapCut, Spotify and a media inspector) behind a single authentication layer powered by <b>AYAKASYNC</b> API keys.</p>
+        <span class="kicker">Dokumentasi</span>
+        <h2>Pengenalan</h2>
+        <p>AYAKA API adalah platform REST yang menyediakan endpoint media sosial (TikTok, Instagram, YouTube, Facebook, X, Pinterest, Threads, SnackVideo, CapCut, Spotify, dan inspektor media) di balik satu lapisan autentikasi menggunakan API key <b>AYAKASYNC</b>.</p>
         <div class="route-line"><span class="method">BASE</span><span data-base-url></span><span class="dim">/api/v1</span></div>
-        <p>The base URL is detected automatically from the deployment (<code class="inline-code">APP_URL</code> → <code class="inline-code">VERCEL_URL</code> → localhost).</p>
+        <p>Base URL terdeteksi otomatis dari deployment (<code class="inline-code">APP_URL</code> → <code class="inline-code">VERCEL_URL</code> → localhost).</p>
       </section>
       <section id="getting-started">
-        <h2>Getting Started</h2>
+        <h2>Memulai</h2>
         <ol>
-          <li><a href="/register.html" style="color:var(--text);text-decoration:underline">Create an account</a> and open the dashboard.</li>
-          <li>Go to <b>API Keys</b> and generate a key. Copy it — it is shown only once.</li>
-          <li>Call any endpoint with the key in the <code class="inline-code">Authorization</code> header.</li>
-          <li>Watch the request appear in <b>Request Logs</b> and <b>API Usage</b>.</li>
+          <li><a href="/register.html" style="color:var(--text);text-decoration:underline">Buat akun</a> lalu buka dashboard.</li>
+          <li>Buka menu <b>API Key</b> dan buat key baru. Salin key tersebut — hanya ditampilkan satu kali.</li>
+          <li>Panggil endpoint apa pun dengan key di header <code class="inline-code">Authorization</code>.</li>
+          <li>Lihat request Anda muncul di <b>Log Request</b> dan <b>Penggunaan API</b>.</li>
         </ol>
-        <h3>Health check</h3>
+        <h3>Cek kesehatan server</h3>
         <div class="code"><pre>GET /api/v1/health
 
 {
@@ -80,24 +80,24 @@
   "version": "1.0.0",
   "environment": "production"
 }</pre></div>
-        <h3>Self-hosting</h3>
-        <p>Run <code class="inline-code">database/schema.sql</code> in the Neon SQL Editor, set <code class="inline-code">DATABASE_URL</code> and <code class="inline-code">SESSION_SECRET</code> in Vercel, then deploy the repository. See README.md for details.</p>
+        <h3>Hosting sendiri</h3>
+        <p>Jalankan <code class="inline-code">database/schema.sql</code> di Neon SQL Editor, atur <code class="inline-code">DATABASE_URL</code> dan <code class="inline-code">SESSION_SECRET</code> di Vercel, lalu deploy repository. Lihat README.md untuk detailnya.</p>
       </section>
       <section id="authentication">
-        <h2>Authentication</h2>
-        <p>Every <code class="inline-code">/api/v1</code> endpoint except <code class="inline-code">/health</code> and <code class="inline-code">/meta</code> requires an API key in one of these headers:</p>
-        <div class="code"><pre>Authorization: Bearer YOUR_API_KEY
-X-API-Key: YOUR_API_KEY</pre></div>
-        <p>Keys sent in the query string are rejected with <code class="inline-code">API_KEY_IN_URL</code> to keep them out of server and proxy logs.</p>
+        <h2>Autentikasi</h2>
+        <p>Semua endpoint <code class="inline-code">/api/v1</code> kecuali <code class="inline-code">/health</code> dan <code class="inline-code">/meta</code> membutuhkan API key di salah satu header berikut:</p>
+        <div class="code"><pre>Authorization: Bearer API_KEY_ANDA
+X-API-Key: API_KEY_ANDA</pre></div>
+        <p>Key yang dikirim lewat query string akan ditolak dengan <code class="inline-code">API_KEY_IN_URL</code> agar tidak tercatat di log server maupun proxy.</p>
       </section>
       <section id="api-keys">
-        <h2>API Keys</h2>
-        <p>AYAKASYNC keys look like <code class="inline-code">ac_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>. They are generated with <code class="inline-code">crypto.randomBytes</code> and only their SHA-256 hash is stored. You can have up to <b data-max-keys>10</b> keys, rename them, deactivate/activate, revoke (permanent) or delete them, and optionally set an expiry.</p>
+        <h2>API Key</h2>
+        <p>Key AYAKASYNC berbentuk <code class="inline-code">ac_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>. Key dibuat dengan <code class="inline-code">crypto.randomBytes</code> dan hanya hash SHA-256-nya yang disimpan. Anda dapat memiliki hingga <b data-max-keys>10</b> key, mengganti namanya, menonaktifkan/mengaktifkan, mencabut (permanen) atau menghapusnya, serta mengatur masa berlaku (opsional).</p>
       </section>
       <section id="response-format">
-        <h2>Response Format</h2>
+        <h2>Format Respons</h2>
         <div class="grid grid-2">
-          <div class="code"><div class="code-head"><span>Success · 200</span></div><pre>{
+          <div class="code"><div class="code-head"><span>Sukses · 200</span></div><pre>{
   "success": true,
   "service": "AYAKA API",
   "data": {},
@@ -111,41 +111,41 @@ X-API-Key: YOUR_API_KEY</pre></div>
   "service": "AYAKA API",
   "error": {
     "code": "INVALID_URL",
-    "message": "The provided URL is invalid"
+    "message": "URL yang diberikan tidak valid"
   },
   "meta": { "request_id": "req_…" }
 }</pre></div>
         </div>
       </section>
       <section id="error-codes">
-        <h2>Error Codes</h2>
-        <div class="table-wrap"><table class="table"><thead><tr><th>HTTP</th><th>Code</th><th>Meaning</th></tr></thead><tbody id="error-table"></tbody></table></div>
+        <h2>Kode Error</h2>
+        <div class="table-wrap"><table class="table"><thead><tr><th>HTTP</th><th>Kode</th><th>Arti</th></tr></thead><tbody id="error-table"></tbody></table></div>
       </section>
       <section id="rate-limits">
-        <h2>Rate Limits</h2>
-        <p>Each API key can make <b data-rate-limit>60</b> requests per minute (sliding 60-second window stored in the database, so it is consistent across serverless instances). Responses include <code class="inline-code">X-RateLimit-Limit</code> and <code class="inline-code">X-RateLimit-Remaining</code>. Exceeding the limit returns HTTP 429 <code class="inline-code">RATE_LIMIT_EXCEEDED</code>. Login is limited to 5 failed attempts per email per 15 minutes.</p>
+        <h2>Batas Request</h2>
+        <p>Setiap API key dapat melakukan <b data-rate-limit>60</b> request per menit (jendela geser 60 detik yang disimpan di database, sehingga konsisten di semua instance serverless). Respons menyertakan <code class="inline-code">X-RateLimit-Limit</code> dan <code class="inline-code">X-RateLimit-Remaining</code>. Jika melebihi batas, server mengembalikan HTTP 429 <code class="inline-code">RATE_LIMIT_EXCEEDED</code>. Login dibatasi 5 percobaan gagal per email setiap 15 menit.</p>
       </section>
       <section id="code-examples">
-        <h2>Code Examples</h2>
-        <p>Examples are generated for this deployment's base URL. The Playground on each endpoint page generates them with your own URL and key.</p>
+        <h2>Contoh Kode</h2>
+        <p>Contoh dibuat berdasarkan base URL deployment ini. Playground di setiap halaman endpoint akan membuatnya dengan URL dan key milik Anda.</p>
         <div id="docs-code-examples"></div>
       </section>
       <section id="providers">
-        <h2>Provider Setup</h2>
-        <p>Endpoints marked <b>Provider not configured</b> need server-side configuration. Official keyless providers (TikTok/YouTube/X/Spotify oEmbed, Media Inspector) work out of the box. Download endpoints use a licensed provider you configure with environment variables:</p>
+        <h2>Pengaturan Provider</h2>
+        <p>Endpoint bertanda <b>Provider belum dikonfigurasi</b> membutuhkan pengaturan di sisi server. Provider resmi tanpa key (oEmbed TikTok/YouTube/X/Spotify, Media Inspector) langsung berfungsi. Endpoint download memakai provider berlisensi yang Anda atur lewat environment variable:</p>
         <div class="code"><pre>TIKTOK_PROVIDER_URL=https://provider.example.com/tiktok?url={url}&amp;type={action}
 TIKTOK_PROVIDER_KEY=your-secret-key
 TIKTOK_PROVIDER_AUTH_HEADER=Authorization   # or X-RapidAPI-Key
-TIKTOK_PROVIDER_AUTH_SCHEME=Bearer          # "none" sends the raw key
+TIKTOK_PROVIDER_AUTH_SCHEME=Bearer          # "none" mengirim key apa adanya
 YOUTUBE_PROVIDER_KEY=...                    # YouTube Data API v3 (metadata)
 META_OEMBED_ACCESS_TOKEN=APP_ID|CLIENT_TOKEN  # Facebook video info</pre></div>
-        <p>Always respect each platform's terms of service and copyright when downloading media.</p>
+        <p>Selalu patuhi ketentuan layanan dan hak cipta setiap platform saat mengunduh media.</p>
       </section>
       <div id="docs-dynamic" style="display:grid;gap:48px"><div class="skeleton sk-block"></div></div>
     </div>
   </main>
   <footer class="footer" style="margin-top:0">
-    <div class="container"><div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year></span> AYAKA API · AYAKASYNC</span><span><a href="/documentation.html" style="display:inline">Documentation</a> · <a href="/api/v1/health" style="display:inline">API status</a></span></div></div>
+    <div class="container"><div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year></span> AYAKA API · AYAKASYNC</span><span><a href="/documentation.html" style="display:inline">Dokumentasi</a> · <a href="/api/v1/health" style="display:inline">Status API</a></span></div></div>
   </footer>
 </body>
 </html>

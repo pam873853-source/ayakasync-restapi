@@ -142,6 +142,12 @@ Setelah aktif, form login, register, dan lupa password menampilkan widget Cloudf
 
 Untuk uji coba bisa memakai test key resmi Cloudflare: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` (selalu lolos).
 
+### Verifikasi sebelum masuk website
+Jika Turnstile aktif, setiap pengunjung yang membuka halaman website (landing page, dashboard, docs, dll.) pertama kali diarahkan ke `/verify`. Setelah widget Cloudflare lolos, server memverifikasi token (`POST /api/gate/verify`, action `gate`) lalu memasang cookie `ayaka_hv` (HTTP-only, ditandatangani HMAC dengan `SESSION_SECRET`, berlaku 12 jam), dan pengunjung dikembalikan ke halaman tujuan. Di Vercel pengecekan dilakukan oleh `middleware.js` (Routing Middleware, `@vercel/functions`); secara lokal oleh middleware Express. Endpoint `/api/*` tidak terkena gate agar integrasi dengan API key tetap berjalan.
+
+### Bahasa
+Seluruh antarmuka website dan pesan error API memakai Bahasa Indonesia. Kode error (`INVALID_API_KEY`, `PROVIDER_NOT_CONFIGURED`, dll.) tetap dalam format konstanta agar mudah dipakai di kode klien.
+
 ### Tema: Sistem, Gelap, Terang
 Pemilih tema 3 mode ada di topbar dashboard, navbar publik, halaman login/register, dan menu sheet di mobile. **Sistem** mengikuti pengaturan perangkat (dan berubah otomatis saat OS berganti mode). Pilihan disimpan di browser dan, untuk user yang login, di tabel `user_settings` sehingga ikut di perangkat lain.
 

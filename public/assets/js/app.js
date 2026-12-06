@@ -15,7 +15,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
   } catch {
-    return { ok: false, status: 0, time: Math.round(performance.now() - started), data: { success: false, error: { code: 'NETWORK_ERROR', message: 'Network error — the server could not be reached' } } };
+    return { ok: false, status: 0, time: Math.round(performance.now() - started), data: { success: false, error: { code: 'NETWORK_ERROR', message: 'Kesalahan jaringan — server tidak dapat dihubungi' } } };
   }
   let data = null;
   const text = await res.text();
@@ -23,7 +23,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   return { ok: res.ok, status: res.status, time: Math.round(performance.now() - started), data, headers: res.headers };
 }
 
-export const errMsg = (r) => r?.data?.error?.message || `Request failed (HTTP ${r?.status ?? '?'})`;
+export const errMsg = (r) => r?.data?.error?.message || `Request gagal (HTTP ${r?.status ?? '?'})`;
 
 let metaPromise = null;
 export function getMeta() {
@@ -35,20 +35,20 @@ export function getMeta() {
 /*  Formatting                                                         */
 /* ------------------------------------------------------------------ */
 export const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const fmtNum = (n) => (n === null || n === undefined || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat('en-US').format(Number(n)));
+export const fmtNum = (n) => (n === null || n === undefined || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat('id-ID').format(Number(n)));
 export function fmtDate(v, opts = {}) {
   if (!v) return '—';
   const tz = window.AYAKA_TZ || undefined;
-  try { return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz, ...opts }).format(new Date(v)); } catch { return new Date(v).toLocaleString(); }
+  try { return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz, ...opts }).format(new Date(v)); } catch { return new Date(v).toLocaleString(); }
 }
 export function timeAgo(v) {
-  if (!v) return 'never';
+  if (!v) return 'belum pernah';
   const s = Math.round((Date.now() - new Date(v).getTime()) / 1000);
-  if (s < 5) return 'just now';
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  if (s < 5) return 'baru saja';
+  if (s < 60) return `${s} dtk lalu`;
+  if (s < 3600) return `${Math.floor(s / 60)} mnt lalu`;
+  if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
+  return `${Math.floor(s / 86400)} hari lalu`;
 }
 
 export function highlightJson(value) {
@@ -109,14 +109,14 @@ export function openModal(innerHtml, { onClose, dismissible = true } = {}) {
   return { el: back.querySelector('.modal'), close };
 }
 
-export function confirmModal({ title, message, confirmText = 'Confirm', danger = false, requireText = null }) {
+export function confirmModal({ title, message, confirmText = 'Konfirmasi', danger = false, requireText = null }) {
   return new Promise((resolve) => {
     const m = openModal(`
       <h3>${escapeHtml(title)}</h3>
       <p class="muted">${escapeHtml(message)}</p>
-      ${requireText ? `<div class="field" style="margin-top:16px"><label>Type <b>${escapeHtml(requireText)}</b> to confirm</label><input class="input" data-confirm-input autocomplete="off"></div>` : ''}
+      ${requireText ? `<div class="field" style="margin-top:16px"><label>Ketik <b>${escapeHtml(requireText)}</b> untuk konfirmasi</label><input class="input" data-confirm-input autocomplete="off"></div>` : ''}
       <div class="modal-actions">
-        <button class="btn" data-cancel>Cancel</button>
+        <button class="btn" data-cancel>Batal</button>
         <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok ${requireText ? 'disabled' : ''}>${escapeHtml(confirmText)}</button>
       </div>`, { onClose: (r) => resolve(Boolean(r)) });
     const ok = m.el.querySelector('[data-ok]');
@@ -127,14 +127,14 @@ export function confirmModal({ title, message, confirmText = 'Confirm', danger =
   });
 }
 
-export async function copyText(text, label = 'Copied to clipboard') {
+export async function copyText(text, label = 'Disalin ke clipboard') {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch { toast('Copy failed — please copy manually', 'error'); ta.remove(); return false; }
+    try { document.execCommand('copy'); } catch { toast('Gagal menyalin — silakan salin manual', 'error'); ta.remove(); return false; }
     ta.remove();
   }
   toast(label);
@@ -159,7 +159,7 @@ export function setLoading(btn, loading, text) {
 /* ------------------------------------------------------------------ */
 // Three modes: "system" follows the OS (prefers-color-scheme), "dark" and "light" are fixed.
 export const THEME_PREFS = ['system', 'dark', 'light'];
-const THEME_LABELS = { system: 'System', dark: 'Dark', light: 'Light' };
+const THEME_LABELS = { system: 'Sistem', dark: 'Gelap', light: 'Terang' };
 const THEME_ICONS = { system: 'monitor', dark: 'moon', light: 'sun' };
 const lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
 
@@ -189,9 +189,9 @@ export function applyTheme(pref) {
 lightQuery?.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme('system'); });
 
 export function themeSwitcherHtml(extraClass = '') {
-  return `<div class="theme-switch ${extraClass}" role="radiogroup" aria-label="Theme" data-theme-switcher>
+  return `<div class="theme-switch ${extraClass}" role="radiogroup" aria-label="Tema" data-theme-switcher>
     <span class="theme-thumb" aria-hidden="true"></span>
-    ${THEME_PREFS.map((p) => `<button type="button" role="radio" data-theme-set="${p}" aria-label="${THEME_LABELS[p]} theme" title="${THEME_LABELS[p]}"><i data-lucide="${THEME_ICONS[p]}"></i></button>`).join('')}
+    ${THEME_PREFS.map((p) => `<button type="button" role="radio" data-theme-set="${p}" aria-label="Tema ${THEME_LABELS[p]}" title="${THEME_LABELS[p]}"><i data-lucide="${THEME_ICONS[p]}"></i></button>`).join('')}
   </div>`;
 }
 export function syncThemeSwitchers() {
@@ -321,7 +321,7 @@ export const keychain = {
   save(entry) {
     const key = String(entry.key || '').trim();
     if (!isApiKey(key)) return null;
-    const item = { id: entry.id || `local-${key.slice(8, 16)}`, name: String(entry.name || 'Pasted key').slice(0, 60), key, prefix: key.slice(0, 12), user_id: entry.user_id || null, saved_at: new Date().toISOString() };
+    const item = { id: entry.id || `local-${key.slice(8, 16)}`, name: String(entry.name || 'Key tempelan').slice(0, 60), key, prefix: key.slice(0, 12), user_id: entry.user_id || null, saved_at: new Date().toISOString() };
     const list = kcRead().filter((e) => e.id !== item.id && e.key !== key);
     list.unshift(item);
     kcWrite(list.slice(0, 25));
@@ -340,7 +340,7 @@ export const keychain = {
 // one-time migration from the old per-tab storage
 try {
   const old = sessionStorage.getItem('ayaka-playground-key');
-  if (old && isApiKey(old)) { keychain.save({ key: old, name: 'Playground key' }); sessionStorage.removeItem('ayaka-playground-key'); }
+  if (old && isApiKey(old)) { keychain.save({ key: old, name: 'Key playground' }); sessionStorage.removeItem('ayaka-playground-key'); }
 } catch { /* ignore */ }
 export const maskKey = (k) => (k ? `${k.slice(0, 12)}${'•'.repeat(Math.max(0, k.length - 16))}${k.slice(-4)}` : '');
 
@@ -407,18 +407,18 @@ function publicBottomNav(loggedIn) {
   const page = document.body.dataset.page;
   if (!['home', 'endpoints', 'docs', 'documentation'].includes(page)) return;
   const items = [
-    { href: '/', icon: 'house', label: 'Home', active: page === 'home' },
-    { href: '/endpoints.html', icon: 'waypoints', label: 'Endpoints', active: page === 'endpoints' },
-    { href: '/documentation.html', icon: 'book-open', label: 'Docs', active: page === 'docs' || page === 'documentation' },
+    { href: '/', icon: 'house', label: 'Beranda', active: page === 'home' },
+    { href: '/endpoints.html', icon: 'waypoints', label: 'Endpoint', active: page === 'endpoints' },
+    { href: '/documentation.html', icon: 'book-open', label: 'Dokumen', active: page === 'docs' || page === 'documentation' },
     loggedIn
-      ? { href: '/dashboard.html#statistics', icon: 'chart-pie', label: 'Stats' }
-      : { href: '/register.html', icon: 'user-plus', label: 'Sign up' },
+      ? { href: '/dashboard.html#statistics', icon: 'chart-pie', label: 'Statistik' }
+      : { href: '/register.html', icon: 'user-plus', label: 'Daftar' },
     loggedIn
       ? { href: '/dashboard.html', icon: 'layout-dashboard', label: 'Dashboard' }
-      : { href: '/login.html', icon: 'log-in', label: 'Login' }
+      : { href: '/login.html', icon: 'log-in', label: 'Masuk' }
   ];
   let nav = document.querySelector('.pub-bottom-nav');
-  if (!nav) { nav = document.createElement('nav'); nav.className = 'pub-bottom-nav'; nav.setAttribute('aria-label', 'Mobile navigation'); document.body.appendChild(nav); }
+  if (!nav) { nav = document.createElement('nav'); nav.className = 'pub-bottom-nav'; nav.setAttribute('aria-label', 'Navigasi seluler'); document.body.appendChild(nav); }
   nav.innerHTML = `<span class="nav-indicator" aria-hidden="true"></span>${items.map((i) => `<a href="${i.href}" class="${i.active ? 'active' : ''}" ${i.active ? 'aria-current="page"' : ''}>${icon(i.icon)}<span>${i.label}</span></a>`).join('')}`;
   icons(nav);
   document.body.classList.add('has-pub-bottom-nav');
@@ -432,7 +432,7 @@ function maintenanceBanner(m) {
   if (!m?.enabled || document.querySelector('.maint-banner')) return;
   const b = document.createElement('div');
   b.className = 'maint-banner'; b.setAttribute('role', 'status');
-  b.innerHTML = `${icon('construction')}<span><b>Maintenance mode</b> — ${escapeHtml(m.message || 'AYAKA API is temporarily unavailable.')}</span>`;
+  b.innerHTML = `${icon('construction')}<span><b>Mode pemeliharaan</b> — ${escapeHtml(m.message || 'AYAKA API untuk sementara tidak tersedia.')}</span>`;
   document.body.prepend(b);
   icons(b);
 }
@@ -500,12 +500,12 @@ async function initHome() {
       const map = { total_endpoints: s.total_endpoints, active_endpoints: s.active_endpoints, total_users: s.total_users, total_api_requests: s.total_api_requests };
       statsWrap.querySelectorAll('[data-stat]').forEach((el) => { el.classList.remove('skeleton'); el.dataset.counter = map[el.dataset.stat] ?? 0; el.textContent = '0'; });
       initReveal(statsWrap);
-      if (note) note.textContent = `Live values from the AYAKA API database · updated ${fmtDate(new Date())}`;
+      if (note) note.textContent = `Data langsung dari database AYAKA API · diperbarui ${fmtDate(new Date())}`;
       const mini = document.querySelectorAll('[data-mini]');
       mini.forEach((el) => { el.textContent = fmtNum(map[el.dataset.mini]); });
     } else {
       statsWrap.querySelectorAll('[data-stat]').forEach((el) => { el.classList.remove('skeleton'); el.textContent = '—'; });
-      if (note) note.textContent = 'Statistics are unavailable right now — the database could not be reached.';
+      if (note) note.textContent = 'Statistik tidak tersedia saat ini — database tidak dapat dihubungi.';
     }
   }
 
@@ -518,7 +518,7 @@ async function initHome() {
     catWrap.innerHTML = categories.map((c, i) => `
       <a class="card hover cat-card reveal" style="--d:${(i % 4) * 60}ms" href="/endpoints.html?category=${c.id}">
         <div class="cat-top"><div class="icon-box">${icon(c.icon)}</div>
-          <span class="badge ${c.active ? 'badge-ok' : ''}"><span class="dot"></span>${c.active}/${c.total} active</span></div>
+          <span class="badge ${c.active ? 'badge-ok' : ''}"><span class="dot"></span>${c.active}/${c.total} aktif</span></div>
         <h3>${escapeHtml(c.label)}</h3><p>${escapeHtml(c.description)}</p>
       </a>`).join('');
     icons(catWrap);

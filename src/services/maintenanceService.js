@@ -26,7 +26,7 @@ export async function getMaintenance({ fresh = false } = {}) {
   ]);
   const value = {
     enabled: mode?.setting_value === 'true',
-    message: message?.setting_value || 'AYAKA API is undergoing scheduled maintenance. Please try again shortly.',
+    message: (!message?.setting_value || /^AYAKA API is undergoing scheduled maintenance/.test(message.setting_value)) ? 'AYAKA API sedang menjalani pemeliharaan terjadwal. Silakan coba lagi sebentar lagi.' : message.setting_value,
     updated_at: mode?.updated_at || null,
     updated_by: by?.setting_value || null
   };
@@ -35,11 +35,11 @@ export async function getMaintenance({ fresh = false } = {}) {
 }
 
 export async function setMaintenance({ enabled, message }, admin) {
-  if (typeof enabled !== 'boolean') throw new ApiError(400, 'INVALID_MAINTENANCE', 'enabled must be true or false');
+  if (typeof enabled !== 'boolean') throw new ApiError(400, 'INVALID_MAINTENANCE', 'enabled harus bernilai true atau false');
   if (message !== undefined && message !== null) {
     const m = String(message).trim();
-    if (m.length < 3 || m.length > 300) throw new ApiError(400, 'INVALID_MAINTENANCE_MESSAGE', 'Maintenance message must be 3-300 characters');
-    if (/[<>]/.test(m)) throw new ApiError(400, 'INVALID_MAINTENANCE_MESSAGE', 'Maintenance message contains invalid characters');
+    if (m.length < 3 || m.length > 300) throw new ApiError(400, 'INVALID_MAINTENANCE_MESSAGE', 'Pesan pemeliharaan harus 3-300 karakter');
+    if (/[<>]/.test(m)) throw new ApiError(400, 'INVALID_MAINTENANCE_MESSAGE', 'Pesan pemeliharaan berisi karakter yang tidak valid');
     await writeSetting('maintenance_message', m);
   }
   await writeSetting('maintenance_mode', enabled ? 'true' : 'false');

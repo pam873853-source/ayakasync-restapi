@@ -12,6 +12,8 @@ import { requestId } from './middleware/requestId.js';
 import { sameOrigin } from './middleware/auth.js';
 import { globalLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import gateRoutes from './routes/gate.js';
+import { gateRedirectFor } from './utils/humanGate.js';
 import authRoutes from './routes/auth.js';
 import keyRoutes from './routes/keys.js';
 import dashboardRoutes from './routes/dashboard.js';
@@ -80,6 +82,7 @@ app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store')
 app.use('/api', (req, res, next) => (req.path === '/v1/health' ? next() : ensureAdminBootstrapped().finally(() => next())));
 
 app.get('/api/avatars/:id', asyncHandler(avatar));
+app.use('/api/gate', gateRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/keys', keyRoutes);
@@ -87,6 +90,16 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api', endpointRoutes);
 app.use('/api/v1', v1Routes);
 app.use('/api', notFound);
+
+// Cloudflare human check before any page (on Vercel the same check runs in middleware.js).
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const q = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+  const target = gateRedirectFor(req.path, q, req.headers.cookie);
+  if (!target) return next();
+  res.setHeader('Cache-Control', 'no-store');
+  res.redirect(302, target);
+});
 
 // Static frontend (used for local development; on Vercel the CDN serves /public directly).
 app.use(express.static(publicDir, { extensions: ['html'], maxAge: config.isProduction ? '1h' : 0 }));

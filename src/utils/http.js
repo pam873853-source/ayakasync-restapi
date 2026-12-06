@@ -48,10 +48,10 @@ export async function safeFetch(url, opts = {}) {
         });
       } catch (err) {
         const msg = String(err?.cause?.message || err?.message || '');
-        if (msg.includes('SSRF_BLOCKED')) throw new ApiError(400, 'BLOCKED_HOST', 'The URL resolves to a private or reserved address');
-        if (err?.cause?.code === 'ENOTFOUND') throw new ApiError(400, 'UNRESOLVABLE_HOST', 'The URL host could not be resolved');
-        if (err.name === 'AbortError') throw new ApiError(504, 'PROVIDER_TIMEOUT', 'The upstream provider did not respond in time');
-        throw new ApiError(503, 'PROVIDER_UNAVAILABLE', 'The upstream provider could not be reached');
+        if (msg.includes('SSRF_BLOCKED')) throw new ApiError(400, 'BLOCKED_HOST', 'URL mengarah ke alamat privat atau yang dicadangkan');
+        if (err?.cause?.code === 'ENOTFOUND') throw new ApiError(400, 'UNRESOLVABLE_HOST', 'Host URL tidak dapat di-resolve');
+        if (err.name === 'AbortError') throw new ApiError(504, 'PROVIDER_TIMEOUT', 'Provider upstream tidak merespons tepat waktu');
+        throw new ApiError(503, 'PROVIDER_UNAVAILABLE', 'Provider upstream tidak dapat dihubungi');
       }
       if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
         await res.body?.cancel();
@@ -64,7 +64,7 @@ export async function safeFetch(url, opts = {}) {
       const length = Number(res.headers.get('content-length') || 0);
       if (length && length > maxBytes && expect !== 'none') {
         await res.body?.cancel();
-        throw new ApiError(502, 'RESPONSE_TOO_LARGE', 'The upstream response exceeded the size limit');
+        throw new ApiError(502, 'RESPONSE_TOO_LARGE', 'Respons upstream melebihi batas ukuran');
       }
       let body = null;
       if (expect === 'none') {
@@ -74,7 +74,7 @@ export async function safeFetch(url, opts = {}) {
         let size = 0;
         for await (const chunk of res.body) {
           size += chunk.length;
-          if (size > maxBytes) { controller.abort(); throw new ApiError(502, 'RESPONSE_TOO_LARGE', 'The upstream response exceeded the size limit'); }
+          if (size > maxBytes) { controller.abort(); throw new ApiError(502, 'RESPONSE_TOO_LARGE', 'Respons upstream melebihi batas ukuran'); }
           chunks.push(chunk);
         }
         const text = Buffer.concat(chunks).toString('utf8');
@@ -84,7 +84,7 @@ export async function safeFetch(url, opts = {}) {
       }
       return { status: res.status, ok: res.ok, headers: res.headers, body, finalUrl: current.href, redirects: hops };
     }
-    throw new ApiError(502, 'TOO_MANY_REDIRECTS', 'The URL redirected too many times');
+    throw new ApiError(502, 'TOO_MANY_REDIRECTS', 'URL terlalu banyak melakukan redirect');
   } finally {
     clearTimeout(timer);
   }

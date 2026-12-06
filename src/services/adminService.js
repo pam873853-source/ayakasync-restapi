@@ -62,17 +62,17 @@ export async function listUsers({ search, page, limit, role }) {
 export async function setUserRole(adminId, userId, role) {
   requireUuid(userId, 'user id');
   if (!['admin', 'user'].includes(role)) throw new ApiError(400, 'INVALID_ROLE', 'role must be "admin" or "user"');
-  if (userId === adminId && role !== 'admin') throw new ApiError(400, 'CANNOT_DEMOTE_SELF', 'You cannot remove your own administrator role');
+  if (userId === adminId && role !== 'admin') throw new ApiError(400, 'CANNOT_DEMOTE_SELF', 'Anda tidak dapat menghapus peran administrator Anda sendiri');
   const r = await query(`UPDATE users SET role = $1 WHERE id = $2 RETURNING id, name, username, email, role`, [role, userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
   return r.rows[0];
 }
 
 export async function deleteUser(adminId, userId) {
   requireUuid(userId, 'user id');
-  if (userId === adminId) throw new ApiError(400, 'CANNOT_DELETE_SELF', 'Use Settings → Delete account to remove your own account');
+  if (userId === adminId) throw new ApiError(400, 'CANNOT_DELETE_SELF', 'Gunakan Pengaturan → Hapus akun untuk menghapus akun Anda sendiri');
   const r = await query('DELETE FROM users WHERE id = $1 RETURNING id', [userId]);
-  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'User not found');
+  if (!r.rowCount) throw new ApiError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan');
   return { deleted: true };
 }
 

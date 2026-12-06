@@ -17,7 +17,7 @@ export function extractVideoId(raw) {
     const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/);
     if (m) id = m[2];
   }
-  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new ApiError(400, 'INVALID_URL', 'Could not find a valid YouTube video ID in the URL');
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new ApiError(400, 'INVALID_URL', 'Tidak ditemukan ID video YouTube yang valid di URL');
   return id;
 }
 
@@ -54,17 +54,17 @@ export const youtubeDataApi = {
   isConfigured: () => Boolean(process.env.YOUTUBE_PROVIDER_KEY),
   info() { return { type: 'official-api', provider_name: 'YouTube Data API v3', configured: this.isConfigured(), requires: ['YOUTUBE_PROVIDER_KEY'] }; },
   async metadata(url) {
-    if (!this.isConfigured()) throw new ApiError(503, 'PROVIDER_NOT_CONFIGURED', 'YouTube Data API is not configured. Set YOUTUBE_PROVIDER_KEY on the server.');
+    if (!this.isConfigured()) throw new ApiError(503, 'PROVIDER_NOT_CONFIGURED', 'YouTube Data API belum dikonfigurasi. Atur YOUTUBE_PROVIDER_KEY di server.');
     const id = extractVideoId(url);
     const api = new URL('https://www.googleapis.com/youtube/v3/videos');
     api.searchParams.set('part', 'snippet,contentDetails,statistics,status');
     api.searchParams.set('id', id);
     api.searchParams.set('key', process.env.YOUTUBE_PROVIDER_KEY);
     const r = await safeFetch(api.href, { allowedDomains: ['googleapis.com'], expect: 'json' });
-    if (r.status === 400 || r.status === 403) throw new ApiError(503, 'PROVIDER_AUTH_FAILED', 'YouTube Data API rejected the server key or quota was exceeded');
-    if (!r.ok) throw new ApiError(502, 'PROVIDER_ERROR', `YouTube Data API returned HTTP ${r.status}`);
+    if (r.status === 400 || r.status === 403) throw new ApiError(503, 'PROVIDER_AUTH_FAILED', 'YouTube Data API menolak key server atau kuota terlampaui');
+    if (!r.ok) throw new ApiError(502, 'PROVIDER_ERROR', `YouTube Data API mengembalikan HTTP ${r.status}`);
     const item = r.body?.items?.[0];
-    if (!item) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'The YouTube video was not found or is private');
+    if (!item) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Video YouTube tidak ditemukan atau bersifat privat');
     const s = item.snippet || {};
     return {
       platform: 'youtube', source_url: url, video_id: id, title: s.title, description: s.description,
