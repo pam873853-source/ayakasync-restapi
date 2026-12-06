@@ -1,5 +1,5 @@
 // AYAKA API — authentication pages (login, register, forgot & reset password).
-import { api, errMsg, toast, setLoading, escapeHtml, icons } from './app.js?v=20261207b';
+import { api, errMsg, toast, setLoading, escapeHtml, icons, icon } from './app.js?v=20261207c';
 
 const page = document.body.dataset.page;
 const $ = (s) => document.querySelector(s);
@@ -135,6 +135,16 @@ function resetCaptcha() {
 // GitHub button state + errors returned by the OAuth callback (?error=CODE).
 async function initGithub() {
   const btn = $('[data-github-btn]');
+  const form = document.getElementById('login-form');
+  if (form && new URLSearchParams(location.search).get('admin') === '1') {
+    const note = document.createElement('div');
+    note.className = 'notice';
+    note.style.marginBottom = '14px';
+    note.innerHTML = `${icon('shield-check')} <span>Masuk dengan <b>username dan password administrator</b> untuk membuka Panel Admin.</span>`;
+    form.prepend(note);
+    icons(note);
+    form.querySelector('input')?.focus();
+  }
   const code = new URLSearchParams(location.search).get('error');
   const box = $('[data-oauth-error]');
   if (code && box) { box.textContent = OAUTH_ERRORS[code] || 'Login GitHub tidak dapat diselesaikan. Silakan coba lagi.'; box.classList.remove('hidden'); }

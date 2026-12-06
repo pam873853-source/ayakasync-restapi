@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="/assets/js/theme-init.js?v=20261207b"></script>
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261207b">
+  <script src="/assets/js/theme-init.js?v=20261207c"></script>
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261207c">
   <script src="/assets/vendor/lucide.min.js" defer></script>
   <script src="/assets/vendor/chart.umd.min.js" defer></script>
-  <script type="module" src="/assets/js/app.js?v=20261207b"></script>
-  <script type="module" src="/assets/js/dashboard.js?v=20261207b"></script>
+  <script type="module" src="/assets/js/app.js?v=20261207c"></script>
+  <script type="module" src="/assets/js/dashboard.js?v=20261207c"></script>
 </head>
 <body data-page="dashboard">
   <div id="auth-gate" style="min-height:100vh;display:grid;place-items:center"><span class="spinner" aria-label="Memverifikasi sesi"></span></div>
@@ -52,8 +52,8 @@
         <div class="side-label">Akun</div>
         <button class="side-link" data-view="profile"><i data-lucide="user-round"></i><span class="side-text">Profil</span></button>
         <button class="side-link" data-view="settings"><i data-lucide="settings"></i><span class="side-text">Pengaturan</span></button>
-        <div class="side-label hidden" data-admin-only>Administrasi</div>
-        <button class="side-link hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span class="side-text">Panel Admin</span><span class="side-badge hidden" data-maint-badge>MAINT</span></button>
+        <div class="side-label">Administrasi</div>
+        <button class="side-link" data-view="admin"><i data-lucide="shield-check"></i><span class="side-text">Panel Admin</span><span class="side-lock" data-admin-lock title="Khusus administrator"><i data-lucide="lock"></i></span><span class="side-badge hidden" data-maint-badge>MAINT</span></button>
       </nav>
       <div class="side-footer">
         <button class="side-link" data-collapse title="Ciutkan sidebar"><i data-lucide="panel-left-close"></i><span class="side-text">Ciutkan</span></button>
@@ -74,6 +74,10 @@
       </header>
 
       <main class="content">
+        <div class="view-nav hidden" data-view-nav>
+          <button class="btn btn-sm view-back" type="button" data-back aria-label="Kembali ke menu sebelumnya"><i data-lucide="arrow-left"></i><span>Kembali</span></button>
+          <nav class="crumbs" aria-label="Breadcrumb" data-crumbs></nav>
+        </div>
         <!-- OVERVIEW -->
         <section class="view" data-view-panel="overview">
           <div class="section-title"><div><h2 data-greeting>Ringkasan</h2><p>Statistik langsung dari Neon PostgreSQL. Diperbarui otomatis setiap 15 detik.</p></div>
@@ -220,7 +224,18 @@ X-API-Key: API_KEY_ANDA</pre></div></div>
 
         <!-- ADMIN -->
         <section class="view" data-view-panel="admin">
-          <div class="section-title"><div><h2>Panel Admin</h2><p>Kontrol seluruh platform. Hanya terlihat oleh administrator; setiap aksi diverifikasi di server.</p></div></div>
+          <div class="section-title"><div><h2>Panel Admin</h2><p>Kontrol seluruh platform: mode pemeliharaan, pengguna, dan statistik global. Setiap aksi diverifikasi di server.</p></div></div>
+          <div class="card admin-locked" data-admin-locked>
+            <div class="icon-box"><i data-lucide="shield-alert"></i></div>
+            <div style="min-width:0">
+              <div class="card-title">Khusus administrator</div>
+              <p class="muted" style="font-size:13.5px;margin-top:6px">Akun Anda saat ini (<b data-admin-locked-user></b>) bukan administrator. Masuk dengan akun admin untuk membuka mode pemeliharaan, manajemen pengguna, dan statistik global.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                <button class="btn btn-primary" type="button" data-admin-signin><i data-lucide="log-in"></i> Masuk sebagai admin</button>
+                <button class="btn" type="button" data-back><i data-lucide="arrow-left"></i> Kembali</button>
+              </div>
+            </div>
+          </div>
           <div class="card maint-card" data-maint-card>
             <div class="maint-head">
               <div class="icon-box"><i data-lucide="construction"></i></div>
@@ -272,8 +287,8 @@ X-API-Key: API_KEY_ANDA</pre></div></div>
                     <label class="btn btn-sm" for="pf-file"><i data-lucide="image-up"></i> Unggah foto</label>
                     <button type="button" class="btn btn-sm btn-ghost" data-avatar-remove><i data-lucide="trash-2"></i> Hapus</button>
                   </div>
-                  <input id="pf-file" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" data-avatar-file>
-                  <span class="input-hint">PNG, JPEG, atau WebP. Dipotong menjadi persegi 256×256 dan disimpan di database.</span>
+                  <input id="pf-file" type="file" accept="image/*" class="visually-hidden" data-avatar-file>
+                  <span class="input-hint">Foto apa saja dari galeri (JPEG, PNG, WebP, GIF, HEIC). Otomatis dipotong menjadi persegi 256×256 dan disimpan di database.</span>
                 </div>
               </div>
               <div class="field"><label for="pf-name">Nama tampilan</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
@@ -363,7 +378,7 @@ X-API-Key: API_KEY_ANDA</pre></div></div>
         <button class="sheet-item" data-view="database"><i data-lucide="database"></i><span>Database</span></button>
         <button class="sheet-item" data-view="profile"><i data-lucide="user-round"></i><span>Profil</span></button>
         <button class="sheet-item" data-view="settings"><i data-lucide="settings"></i><span>Pengaturan</span></button>
-        <button class="sheet-item hidden" data-view="admin" data-admin-only><i data-lucide="shield-check"></i><span>Admin</span></button>
+        <button class="sheet-item" data-view="admin"><i data-lucide="shield-check"></i><span>Admin</span></button>
       </div>
       <button class="btn btn-danger" style="width:100%;margin-top:12px" data-logout><i data-lucide="log-out"></i> Keluar</button>
     </div>

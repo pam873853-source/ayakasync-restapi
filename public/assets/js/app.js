@@ -540,3 +540,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
   if (document.body.dataset.page === 'home') initHome();
 });
+
+// "Kembali" on public pages: go back within the site, otherwise to the landing page.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-pub-back]')) return;
+  let sameSite = false;
+  try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin && !/\/verify/.test(document.referrer); } catch { /* ignore */ }
+  if (sameSite && history.length > 1) history.back(); else location.href = '/';
+});

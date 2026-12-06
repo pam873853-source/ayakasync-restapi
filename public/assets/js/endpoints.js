@@ -1,7 +1,7 @@
 // AYAKA API — endpoint catalogue, per-endpoint playground, code generator and documentation.
 import {
   api, errMsg, getMeta, getMe, escapeHtml, highlightJson, icons, icon, toast, copyText, setLoading, initReveal, fmtNum, keychain, isApiKey, maskKey
-} from './app.js?v=20261207b';
+} from './app.js?v=20261207c';
 
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */
@@ -381,6 +381,29 @@ export function revealIfHidden(el) {
   window.scrollTo({ top: Math.max(0, scrollY + r.top - topbar - 12), behavior });
 }
 
+/**
+ * Accordion on stacked (mobile/tablet) layouts: put the detail panel directly under the tapped endpoint.
+ * On wide layouts the panel returns to its own column. Keeps the tapped item at the same screen position.
+ */
+export const STACKED_MQ = '(max-width: 1100px)';
+export function placeDetail(list, detail, home, anchor) {
+  if (!list || !detail || !home) return;
+  const active = list.querySelector('.ep-item.active');
+  // anchor = { el, top } measured at tap time, before any panel was swapped
+  const before = anchor?.top;
+  if (matchMedia(STACKED_MQ).matches && active) {
+    if (active.nextElementSibling !== detail) active.after(detail);
+    detail.classList.add('ep-inline');
+  } else {
+    if (detail.parentElement !== home) home.appendChild(detail);
+    detail.classList.remove('ep-inline');
+  }
+  if (anchor?.el && before !== undefined) {
+    const delta = anchor.el.getBoundingClientRect().top - before;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+  }
+}
+
 export function endpointListHtml(endpoints, activeSlug, hrefFn) {
   if (!endpoints.length) return `<div class="empty">${icon('search-x')}Tidak ada endpoint yang cocok dengan filter Anda.</div>`;
   return endpoints.map((e) => `
@@ -407,8 +430,9 @@ async function initEndpointsPage() {
   if (slug) {
     const ep = catalog.endpoints.find((e) => e.slug === slug);
     if (!ep) { root.innerHTML = `<div class="empty">${icon('search-x')}Endpoint tidak ditemukan. <a href="/endpoints.html" style="text-decoration:underline">Lihat semua endpoint</a></div>`; icons(root); return; }
+    document.querySelector('[data-pub-back]')?.classList.add('hidden');
     root.innerHTML = `
-      <a href="/endpoints.html?category=${ep.category}" class="btn btn-ghost btn-sm" style="margin-bottom:16px" data-back>${icon('arrow-left')} Endpoint ${escapeHtml(ep.category_label)}</a>
+      <a href="/endpoints.html?category=${ep.category}" class="btn btn-ghost btn-sm" style="margin-bottom:16px">${icon('arrow-left')} Endpoint ${escapeHtml(ep.category_label)}</a>
       <div class="pg-layout">
         <div class="ep-list" data-detail-list>${endpointListHtml(catalog.endpoints.filter((e) => e.category === ep.category), ep.slug, (e) => `/endpoints.html?slug=${e.slug}`)}</div>
         <div data-detail></div>
@@ -416,7 +440,10 @@ async function initEndpointsPage() {
     icons(root);
     const list = root.querySelector('[data-detail-list]');
     const detail = root.querySelector('[data-detail]');
+    const home = root.querySelector('.pg-layout');
     let current = null;
+    let anchor = null;
+    matchMedia(STACKED_MQ).addEventListener('change', () => placeDetail(list, detail, home));
     const showDetail = async (target, animate) => {
       if (current === target.slug) return;
       current = target.slug;
@@ -433,6 +460,7 @@ async function initEndpointsPage() {
         </div>`;
       icons(detail);
       bindCopyCode(detail.querySelector('.doc-ep'));
+      placeDetail(list, detail, home, anchor);
       await mountPlayground(detail.querySelector('[data-playground]'), target, { loggedIn, userId });
       if (animate) swapIn(detail);
     };
@@ -442,8 +470,10 @@ async function initEndpointsPage() {
       const target = catalog.endpoints.find((x) => x.slug === a.dataset.slug);
       if (!target) return;
       e.preventDefault();
+      if (target.slug === current) return;
+      anchor = { el: a, top: a.getBoundingClientRect().top };
       history.pushState({ slug: target.slug }, '', `/endpoints.html?slug=${target.slug}`);
-      showDetail(target, true).then(() => revealIfHidden(detail));
+      showDetail(target, true).then(() => { anchor = null; if (!detail.classList.contains('ep-inline')) revealIfHidden(detail); });
     });
     window.addEventListener('popstate', () => {
       const sl = new URLSearchParams(location.search).get('slug');

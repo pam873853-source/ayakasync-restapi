@@ -2,8 +2,8 @@
 import {
   api, errMsg, getMeta, escapeHtml, fmtNum, fmtDate, timeAgo, icons, icon, toast, openModal, confirmModal,
   copyText, setLoading, applyTheme, counter, highlightJson, keychain, moveIndicator, popIcon
-} from './app.js?v=20261207b';
-import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS, swapIn, revealIfHidden } from './endpoints.js?v=20261207b';
+} from './app.js?v=20261207c';
+import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS, swapIn, revealIfHidden, placeDetail, STACKED_MQ } from './endpoints.js?v=20261207c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,7 +17,7 @@ const USER_CACHE = 'ayaka-user-cache';
 const state = {
   user: null, settings: null, view: 'overview', meta: null,
   charts: {}, pollers: {}, logsPage: 1, playgrounds: new Map(), pgActive: null, epCategory: 'all',
-  maintenance: null, providers: {}, adminPage: 1, pendingAvatar: undefined
+  maintenance: null, providers: {}, adminPage: 1, pendingAvatar: undefined, stack: []
 };
 
 /* ------------------------------------------------------------------ */
@@ -50,6 +50,9 @@ function renderUser() {
   $('[data-greeting]').textContent = `Selamat datang, ${u.name.split(' ')[0]}`;
   const isAdmin = u.role === 'admin';
   $$('[data-admin-only]').forEach((el) => el.classList.toggle('hidden', !isAdmin));
+  $$('[data-admin-lock]').forEach((el) => el.classList.toggle('hidden', isAdmin));
+  $('[data-view-panel="admin"]').classList.toggle('locked', !isAdmin);
+  $('[data-admin-locked-user]').textContent = u.username ? `@${u.username}` : u.email || u.name;
   $('[data-sheet-user]').innerHTML = `<div class="avatar">${avatarHtml(u)}</div><div style="min-width:0"><b>${escapeHtml(u.name)}</b>
     <div class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis">${u.username ? `@${escapeHtml(u.username)} · ` : ''}${escapeHtml(u.role)}</div></div>`;
   cacheUser(u);
@@ -78,11 +81,16 @@ function applyMaintenance() {
 /* ------------------------------------------------------------------ */
 /*  Navigation                                                         */
 /* ------------------------------------------------------------------ */
-function go(view, push = true) {
+const PARENT = { playground: 'endpoints' };
+function go(view, push = true, opts = {}) {
   if (!TITLES[view]) view = 'overview';
-  if (view === 'admin' && state.user?.role !== 'admin') { toast('Panel Admin hanya tersedia untuk administrator', 'error'); view = 'overview'; }
   const changed = state.view !== view;
+  if (changed && state.view && !opts.back) {
+    state.stack.push(state.view);
+    if (state.stack.length > 30) state.stack.shift();
+  }
   state.view = view;
+  renderViewNav();
   $$('[data-view-panel]').forEach((p) => p.classList.toggle('active', p.dataset.viewPanel === view));
   $$('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
   closeSheet();
@@ -91,9 +99,30 @@ function go(view, push = true) {
   document.title = `${TITLES[view]} — AYAKA API`;
   if (push && location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
   $('#app').classList.remove('mobile-open');
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: changed && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   stopPollers();
   LOADERS[view]?.();
+}
+
+/** "Kembali" bar + breadcrumb shown on every menu except Ringkasan. */
+function renderViewNav() {
+  const nav = $('[data-view-nav]');
+  const view = state.view;
+  nav.classList.toggle('hidden', view === 'overview');
+  if (view === 'overview') return;
+  const trail = ['overview'];
+  if (PARENT[view]) trail.push(PARENT[view]);
+  trail.push(view);
+  $('[data-crumbs]').innerHTML = trail.map((v, i) => (i === trail.length - 1
+    ? `<span aria-current="page">${escapeHtml(TITLES[v])}</span>`
+    : `<button type="button" data-goto="${v}">${escapeHtml(TITLES[v])}</button><i data-lucide="chevron-right"></i>`)).join('');
+  icons(nav);
+}
+
+function goBack() {
+  let prev = state.stack.pop();
+  while (prev && prev === state.view) prev = state.stack.pop();
+  go(prev || PARENT[state.view] || 'overview', true, { back: true });
 }
 
 function setUpdated() { $('[data-updated]').textContent = `Terakhir diperbarui ${new Date().toLocaleTimeString('id-ID')}`; }
@@ -456,9 +485,12 @@ async function loadPlayground(slug) {
     const s = $('[data-pg-search]').value.toLowerCase();
     const eps = c.endpoints.filter((e) => !s || `${e.name} ${e.route} ${e.category}`.toLowerCase().includes(s));
     const keep = list.scrollTop;
+    const mount = $('[data-pg-mount]');
+    if (list.contains(mount)) $('.pg-layout').appendChild(mount);
     list.innerHTML = endpointListHtml(eps, state.pgActive, (e) => `#playground/${e.slug}`);
     icons(list);
     list.scrollTop = keep;
+    placeDetail(list, mount, $('.pg-layout'));
   };
   $('[data-pg-search]').oninput = render;
   // switch endpoints in place: no hash navigation, no list re-render, no jump to the top
@@ -468,8 +500,12 @@ async function loadPlayground(slug) {
     e.preventDefault();
     const ep = c.endpoints.find((x) => x.slug === a.dataset.slug);
     if (!ep || ep.slug === state.pgActive) return;
-    showPlayground(ep, true).then(() => revealIfHidden($('[data-pg-mount]')));
+    showPlayground(ep, true, { el: a, top: a.getBoundingClientRect().top }).then(() => { const m = $('[data-pg-mount]'); if (!m.classList.contains('ep-inline')) revealIfHidden(m); });
   };
+  if (!state.pgMq) {
+    state.pgMq = matchMedia(STACKED_MQ);
+    state.pgMq.addEventListener('change', () => placeDetail($('[data-pg-list]'), $('[data-pg-mount]'), $('.pg-layout')));
+  }
   const target = slug || state.pgActive || c.endpoints[0].slug;
   const first = !list.children.length;
   await showPlayground(c.endpoints.find((e) => e.slug === target) || c.endpoints[0], !first);
@@ -478,20 +514,23 @@ async function loadPlayground(slug) {
   $('.ep-item.active', list)?.scrollIntoView({ block: 'nearest' });
 }
 
-async function showPlayground(ep, animate = false) {
+async function showPlayground(ep, animate = false, anchor = null) {
   state.pgActive = ep.slug;
   const mount = $('[data-pg-mount]');
   mount.querySelector('.empty')?.remove();
   // one independent form per endpoint — preserved when switching
   for (const [slug, el] of state.playgrounds) el.classList.toggle('hidden', slug !== ep.slug);
+  let fresh = null;
   if (!state.playgrounds.has(ep.slug)) {
-    const el = document.createElement('div');
-    el.dataset.pg = ep.slug;
-    mount.appendChild(el);
-    state.playgrounds.set(ep.slug, el);
-    await mountPlayground(el, ep, { loggedIn: true, userId: state.user.id });
+    fresh = document.createElement('div');
+    fresh.dataset.pg = ep.slug;
+    mount.appendChild(fresh);
+    state.playgrounds.set(ep.slug, fresh);
   }
   $$('[data-pg-list] .ep-item').forEach((a) => a.classList.toggle('active', a.dataset.slug === ep.slug));
+  // place the panel (under the tapped item on mobile) before the async render so nothing jumps
+  placeDetail($('[data-pg-list]'), mount, $('.pg-layout'), anchor);
+  if (fresh) await mountPlayground(fresh, ep, { loggedIn: true, userId: state.user.id });
   if (animate) swapIn(state.playgrounds.get(ep.slug));
   if (location.hash !== `#playground/${ep.slug}`) history.replaceState(null, '', `#playground/${ep.slug}`);
 }
@@ -809,23 +848,40 @@ function renderSecurity() {
 // Crops to a centred square and resizes to 256×256 in the browser before upload.
 function resizeAvatar(file) {
   return new Promise((resolve, reject) => {
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error('Pilih gambar PNG, JPEG, atau WebP'));
-    if (file.size > 10 * 1024 * 1024) return reject(new Error('Ukuran gambar lebih dari 10 MB'));
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const looksImage = /^image\//.test(file.type) || (!file.type && /\.(png|jpe?g|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || ''));
+    if (!looksImage) return reject(new Error('Pilih file gambar (PNG, JPEG, WebP, GIF, atau HEIC)'));
+    if (file.size > 15 * 1024 * 1024) return reject(new Error('Ukuran gambar lebih dari 15 MB'));
+    const draw = (src, w, h) => {
+      const side = Math.min(w, h);
       const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
       const ctx = canvas.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
-      URL.revokeObjectURL(url);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
+      ctx.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 256, 256);
       let data = canvas.toDataURL('image/webp', 0.86);
       if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', 0.86);
-      resolve(data);
+      return data;
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gambar ini tidak dapat dibaca')); };
-    img.src = url;
+    const fail = () => reject(new Error(/heic|heif/i.test(file.type + file.name)
+      ? 'Browser ini belum bisa membaca foto HEIC. Ubah ke JPEG/PNG atau pilih foto lain'
+      : 'Gambar ini tidak dapat dibaca. Coba pilih foto JPEG atau PNG lain'));
+    // Read as a data: URL (allowed by the CSP) instead of a blob: URL; createImageBitmap first for EXIF orientation.
+    const viaImage = () => {
+      const reader = new FileReader();
+      reader.onerror = fail;
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => { try { resolve(draw(img, img.naturalWidth, img.naturalHeight)); } catch { fail(); } };
+        img.onerror = fail;
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    if (typeof createImageBitmap === 'function') {
+      createImageBitmap(file, { imageOrientation: 'from-image' })
+        .then((bmp) => { try { resolve(draw(bmp, bmp.width, bmp.height)); } catch { viaImage(); } finally { bmp.close?.(); } })
+        .catch(viaImage);
+    } else viaImage();
   });
 }
 
@@ -986,6 +1042,9 @@ function bindShell() {
     if (v) { e.preventDefault(); go(v.dataset.view); return; }
     const g = e.target.closest('[data-goto]');
     if (g) { go(g.dataset.goto); return; }
+    if (e.target.closest('[data-back]')) { goBack(); return; }
+    if (e.target.closest('[data-admin-signin]')) { switchToAdmin(); return; }
+    if (e.defaultPrevented) return;
     const pgLink = e.target.closest('a[href^="#playground/"]');
     if (pgLink) {
       e.preventDefault();
@@ -1055,6 +1114,14 @@ function bindShell() {
     else if (v === 'playground') loadPlayground(location.hash.split('/')[1]);
   });
   document.addEventListener('ayaka:request', () => { /* playground request done — overview/logs will pick it up on next poll */ });
+}
+
+async function switchToAdmin() {
+  const ok = await confirmModal({ title: 'Masuk sebagai admin?', message: 'Anda akan keluar dari akun ini, lalu diarahkan ke halaman login untuk masuk dengan akun administrator.', confirmText: 'Lanjutkan' });
+  if (!ok) return;
+  await api('/api/auth/logout', { method: 'POST' });
+  try { localStorage.removeItem(USER_CACHE); } catch { /* ignore */ }
+  location.replace(`/login.html?admin=1&next=${encodeURIComponent('/dashboard.html#admin')}`);
 }
 
 async function checkMaintenance() {
