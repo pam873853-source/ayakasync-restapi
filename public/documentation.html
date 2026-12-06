@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Documentation — AYAKA API</title>
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/lucide.min.js" defer></script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/endpoints.js"></script>
+</head>
+<body data-page="docs">
+  <header class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
+          <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="/login.html" class="btn btn-ghost hide-sm" data-auth="guest">Login</a>
+          <a href="/register.html" class="btn btn-primary hide-sm" data-auth="guest">Get Started</a>
+          <a href="/dashboard.html" class="btn btn-primary hidden" data-auth="user"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+          <button class="btn btn-icon nav-toggle" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+        </div>
+      </div>
+      <div class="mobile-menu">
+        <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
+        <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
+        <a href="/login.html" data-auth="guest">Login</a><a href="/register.html" data-auth="guest">Get Started</a>
+        <a href="/dashboard.html" class="hidden" data-auth="user">Dashboard</a>
+      </div>
+    </div>
+  </header>
+  <main class="container doc-layout">
+    <nav class="doc-nav" aria-label="Documentation">
+      <div class="side-label">Guide</div>
+      <a href="#introduction">Introduction</a>
+      <a href="#getting-started">Getting Started</a>
+      <a href="#authentication">Authentication</a>
+      <a href="#api-keys">API Keys</a>
+      <a href="#response-format">Response Format</a>
+      <a href="#error-codes">Error Codes</a>
+      <a href="#rate-limits">Rate Limits</a>
+      <a href="#code-examples">Code Examples</a>
+      <a href="#providers">Provider Setup</a>
+      <div class="side-label">Endpoints</div>
+      <div id="docs-nav-endpoints" style="display:contents"></div>
+    </nav>
+    <div class="doc-body">
+      <section id="introduction">
+        <span class="kicker">Documentation</span>
+        <h2>Introduction</h2>
+        <p>AYAKA API is a REST platform that exposes social media endpoints (TikTok, Instagram, YouTube, Facebook, X, Pinterest, Threads, SnackVideo, CapCut, Spotify and a media inspector) behind a single authentication layer powered by <b>AYAKASYNC</b> API keys.</p>
+        <div class="route-line"><span class="method">BASE</span><span data-base-url></span><span class="dim">/api/v1</span></div>
+        <p>The base URL is detected automatically from the deployment (<code class="inline-code">APP_URL</code> → <code class="inline-code">VERCEL_URL</code> → localhost).</p>
+      </section>
+      <section id="getting-started">
+        <h2>Getting Started</h2>
+        <ol>
+          <li><a href="/register.html" style="color:var(--text);text-decoration:underline">Create an account</a> and open the dashboard.</li>
+          <li>Go to <b>API Keys</b> and generate a key. Copy it — it is shown only once.</li>
+          <li>Call any endpoint with the key in the <code class="inline-code">Authorization</code> header.</li>
+          <li>Watch the request appear in <b>Request Logs</b> and <b>API Usage</b>.</li>
+        </ol>
+        <h3>Health check</h3>
+        <div class="code"><pre>GET /api/v1/health
+
+{
+  "success": true,
+  "message": "AYAKA API is online",
+  "service": "AYAKA API",
+  "version": "1.0.0",
+  "environment": "production"
+}</pre></div>
+        <h3>Self-hosting</h3>
+        <p>Run <code class="inline-code">database/schema.sql</code> in the Neon SQL Editor, set <code class="inline-code">DATABASE_URL</code> and <code class="inline-code">SESSION_SECRET</code> in Vercel, then deploy the repository. See README.md for details.</p>
+      </section>
+      <section id="authentication">
+        <h2>Authentication</h2>
+        <p>Every <code class="inline-code">/api/v1</code> endpoint except <code class="inline-code">/health</code> and <code class="inline-code">/meta</code> requires an API key in one of these headers:</p>
+        <div class="code"><pre>Authorization: Bearer YOUR_API_KEY
+X-API-Key: YOUR_API_KEY</pre></div>
+        <p>Keys sent in the query string are rejected with <code class="inline-code">API_KEY_IN_URL</code> to keep them out of server and proxy logs.</p>
+      </section>
+      <section id="api-keys">
+        <h2>API Keys</h2>
+        <p>AYAKASYNC keys look like <code class="inline-code">ac_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code>. They are generated with <code class="inline-code">crypto.randomBytes</code> and only their SHA-256 hash is stored. You can have up to <b data-max-keys>10</b> keys, rename them, deactivate/activate, revoke (permanent) or delete them, and optionally set an expiry.</p>
+      </section>
+      <section id="response-format">
+        <h2>Response Format</h2>
+        <div class="grid grid-2">
+          <div class="code"><div class="code-head"><span>Success · 200</span></div><pre>{
+  "success": true,
+  "service": "AYAKA API",
+  "data": {},
+  "meta": {
+    "request_id": "req_…",
+    "response_time": 120
+  }
+}</pre></div>
+          <div class="code"><div class="code-head"><span>Error · 4xx/5xx</span></div><pre>{
+  "success": false,
+  "service": "AYAKA API",
+  "error": {
+    "code": "INVALID_URL",
+    "message": "The provided URL is invalid"
+  },
+  "meta": { "request_id": "req_…" }
+}</pre></div>
+        </div>
+      </section>
+      <section id="error-codes">
+        <h2>Error Codes</h2>
+        <div class="table-wrap"><table class="table"><thead><tr><th>HTTP</th><th>Code</th><th>Meaning</th></tr></thead><tbody id="error-table"></tbody></table></div>
+      </section>
+      <section id="rate-limits">
+        <h2>Rate Limits</h2>
+        <p>Each API key can make <b data-rate-limit>60</b> requests per minute (sliding 60-second window stored in the database, so it is consistent across serverless instances). Responses include <code class="inline-code">X-RateLimit-Limit</code> and <code class="inline-code">X-RateLimit-Remaining</code>. Exceeding the limit returns HTTP 429 <code class="inline-code">RATE_LIMIT_EXCEEDED</code>. Login is limited to 5 failed attempts per email per 15 minutes.</p>
+      </section>
+      <section id="code-examples">
+        <h2>Code Examples</h2>
+        <p>Examples are generated for this deployment's base URL. The Playground on each endpoint page generates them with your own URL and key.</p>
+        <div id="docs-code-examples"></div>
+      </section>
+      <section id="providers">
+        <h2>Provider Setup</h2>
+        <p>Endpoints marked <b>Provider not configured</b> need server-side configuration. Official keyless providers (TikTok/YouTube/X/Spotify oEmbed, Media Inspector) work out of the box. Download endpoints use a licensed provider you configure with environment variables:</p>
+        <div class="code"><pre>TIKTOK_PROVIDER_URL=https://provider.example.com/tiktok?url={url}&amp;type={action}
+TIKTOK_PROVIDER_KEY=your-secret-key
+TIKTOK_PROVIDER_AUTH_HEADER=Authorization   # or X-RapidAPI-Key
+TIKTOK_PROVIDER_AUTH_SCHEME=Bearer          # "none" sends the raw key
+YOUTUBE_PROVIDER_KEY=...                    # YouTube Data API v3 (metadata)
+META_OEMBED_ACCESS_TOKEN=APP_ID|CLIENT_TOKEN  # Facebook video info</pre></div>
+        <p>Always respect each platform's terms of service and copyright when downloading media.</p>
+      </section>
+      <div id="docs-dynamic" style="display:grid;gap:48px"><div class="skeleton sk-block"></div></div>
+    </div>
+  </main>
+  <footer class="footer" style="margin-top:0">
+    <div class="container"><div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year></span> AYAKA API · AYAKASYNC</span><span><a href="/documentation.html" style="display:inline">Documentation</a> · <a href="/api/v1/health" style="display:inline">API status</a></span></div></div>
+  </footer>
+</body>
+</html>

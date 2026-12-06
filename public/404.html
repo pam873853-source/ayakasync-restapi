@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found — AYAKA API</title>
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/lucide.min.js" defer></script>
+  <script type="module" src="/assets/js/app.js"></script>
+</head>
+<body data-page="notfound">
+  <header class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
+          <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
+        </nav>
+        <div class="nav-actions">
+          <a href="/login.html" class="btn btn-ghost hide-sm" data-auth="guest">Login</a>
+          <a href="/register.html" class="btn btn-primary hide-sm" data-auth="guest">Get Started</a>
+          <a href="/dashboard.html" class="btn btn-primary hidden" data-auth="user"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+          <button class="btn btn-icon nav-toggle" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+        </div>
+      </div>
+      <div class="mobile-menu">
+        <a href="/#home">Home</a><a href="/#features">Features</a><a href="/endpoints.html">Endpoints</a>
+        <a href="/documentation.html">Documentation</a><a href="/#pricing">Pricing</a>
+        <a href="/login.html" data-auth="guest">Login</a><a href="/register.html" data-auth="guest">Get Started</a>
+        <a href="/dashboard.html" class="hidden" data-auth="user">Dashboard</a>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="min-height:60vh;display:grid;place-items:center;text-align:center;padding:80px 0">
+    <div class="reveal">
+      <div class="kicker">Error 404</div>
+      <h1 style="font-size:clamp(40px,8vw,80px);margin:12px 0">Page not found</h1>
+      <p class="muted" style="margin-bottom:24px">The page you are looking for does not exist or was moved.</p>
+      <div class="hero-actions"><a href="/" class="btn btn-primary">Back home</a><a href="/documentation.html" class="btn">Documentation</a></div>
+    </div>
+  </main>
+  <footer class="footer" style="margin-top:0">
+    <div class="container"><div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year></span> AYAKA API · AYAKASYNC</span><span><a href="/documentation.html" style="display:inline">Documentation</a> · <a href="/api/v1/health" style="display:inline">API status</a></span></div></div>
+  </footer>
+</body>
+</html>

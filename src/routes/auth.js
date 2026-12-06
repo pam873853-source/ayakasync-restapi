@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import * as c from '../controllers/authController.js';
+import { requireAuth } from '../middleware/auth.js';
+import { authLimiter, resetLimiter } from '../middleware/rateLimit.js';
+import { asyncHandler as h } from '../utils/response.js';
+
+const r = Router();
+r.post('/register', authLimiter, h(c.register));
+r.post('/login', authLimiter, h(c.login));
+r.post('/logout', h(c.logout));
+r.post('/forgot-password', resetLimiter, h(c.forgotPassword));
+r.post('/reset-password', resetLimiter, h(c.resetPassword));
+r.get('/me', requireAuth, h(c.me));
+r.patch('/profile', requireAuth, h(c.updateProfile));
+r.post('/change-password', requireAuth, authLimiter, h(c.changePassword));
+r.post('/logout-all', requireAuth, h(c.logoutAll));
+r.get('/sessions', requireAuth, h(c.sessions));
+r.delete('/sessions/:id', requireAuth, h(c.revokeSession));
+r.delete('/account', requireAuth, authLimiter, h(c.deleteAccount));
+export default r;

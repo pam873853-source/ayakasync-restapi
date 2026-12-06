@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard — AYAKA API</title>
+  <meta name="theme-color" content="#080808">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/lucide.min.js" defer></script>
+  <script src="/assets/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/dashboard.js"></script>
+</head>
+<body data-page="dashboard">
+  <div id="auth-gate" style="min-height:100vh;display:grid;place-items:center"><span class="spinner" aria-label="Verifying session"></span></div>
+
+  <div class="app hidden" id="app">
+    <aside class="sidebar" aria-label="Dashboard navigation">
+      <a href="/" class="logo"><span class="logo-mark">A</span><span class="logo-text">AYAKA API</span></a>
+      <nav class="side-nav">
+        <div class="side-label">Workspace</div>
+        <button class="side-link" data-view="overview"><i data-lucide="layout-dashboard"></i><span class="side-text">Overview</span></button>
+        <button class="side-link" data-view="api-keys"><i data-lucide="key-round"></i><span class="side-text">API Keys</span></button>
+        <button class="side-link" data-view="endpoints"><i data-lucide="waypoints"></i><span class="side-text">Endpoints</span></button>
+        <button class="side-link" data-view="usage"><i data-lucide="chart-column"></i><span class="side-text">API Usage</span></button>
+        <button class="side-link" data-view="logs"><i data-lucide="scroll-text"></i><span class="side-text">Request Logs</span></button>
+        <button class="side-link" data-view="playground"><i data-lucide="terminal-square"></i><span class="side-text">API Playground</span></button>
+        <div class="side-label">Platform</div>
+        <button class="side-link" data-view="docs"><i data-lucide="book-open"></i><span class="side-text">Documentation</span></button>
+        <button class="side-link" data-view="database"><i data-lucide="database"></i><span class="side-text">Database Status</span></button>
+        <div class="side-label">Account</div>
+        <button class="side-link" data-view="profile"><i data-lucide="user-round"></i><span class="side-text">Profile</span></button>
+        <button class="side-link" data-view="settings"><i data-lucide="settings"></i><span class="side-text">Settings</span></button>
+      </nav>
+      <div class="side-footer">
+        <button class="side-link" data-collapse title="Collapse sidebar"><i data-lucide="panel-left-close"></i><span class="side-text">Collapse</span></button>
+        <button class="side-link" data-logout><i data-lucide="log-out"></i><span class="side-text">Logout</span></button>
+      </div>
+    </aside>
+    <div class="sidebar-scrim" data-scrim></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost btn-icon" data-mobile-menu aria-label="Open navigation"><i data-lucide="menu"></i></button>
+        <h1 data-title>Overview</h1>
+        <span class="updated" data-updated></span>
+        <button class="btn btn-ghost btn-icon" data-refresh aria-label="Refresh data" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+        <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme" title="Toggle theme"><i data-lucide="sun-moon"></i></button>
+        <button class="avatar" data-view="profile" style="border:0;cursor:pointer" aria-label="Profile" data-avatar>?</button>
+      </header>
+
+      <main class="content">
+        <!-- OVERVIEW -->
+        <section class="view" data-view-panel="overview">
+          <div class="section-title"><div><h2 data-greeting>Overview</h2><p>Live statistics from Neon PostgreSQL. Auto-refreshes every 15 seconds.</p></div>
+            <button class="btn btn-sm" data-goto="api-keys"><i data-lucide="plus"></i> New API key</button></div>
+          <div class="grid grid-4 stats-mobile-2" data-stats>
+            <div class="card stat-card hover"><div class="stat-top">Total API Requests <i data-lucide="activity"></i></div><b data-s="total_requests" class="skeleton">000</b><small data-s-sub="requests_today"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Active API Keys <i data-lucide="key-round"></i></div><b data-s="active_api_keys" class="skeleton">000</b><small data-s-sub="total_api_keys"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Total Endpoints <i data-lucide="waypoints"></i></div><b data-s="total_endpoints" class="skeleton">000</b><small data-s-sub="active_endpoints"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Avg Response Time <i data-lucide="timer"></i></div><b data-s="average_response_time" class="skeleton">000</b><small>milliseconds</small></div>
+            <div class="card stat-card hover"><div class="stat-top">Successful Requests <i data-lucide="circle-check"></i></div><b data-s="successful_requests" class="skeleton">000</b><small data-s-sub="success_rate"></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Failed Requests <i data-lucide="circle-x"></i></div><b data-s="failed_requests" class="skeleton">000</b><small>HTTP 4xx / 5xx</small></div>
+            <div class="card stat-card hover"><div class="stat-top">Server Status <i data-lucide="server"></i></div><b data-server-status class="skeleton">ONLINE</b><small data-server-sub></small></div>
+            <div class="card stat-card hover"><div class="stat-top">Database <i data-lucide="database"></i></div><b data-db-status class="skeleton">ONLINE</b><small data-db-sub></small></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="chart-line"></i> API usage · last 14 days</div><button class="btn btn-sm btn-ghost" data-goto="usage">Details <i data-lucide="arrow-right"></i></button></div>
+            <div class="chart-box"><canvas id="overview-chart" aria-label="API usage chart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="history"></i> Recent API requests</div><button class="btn btn-sm btn-ghost" data-goto="logs">All logs <i data-lucide="arrow-right"></i></button></div>
+            <div data-recent></div>
+          </div>
+        </section>
+
+        <!-- API KEYS -->
+        <section class="view" data-view-panel="api-keys">
+          <div class="section-title"><div><h2>API Keys</h2><p>AYAKASYNC keys authenticate your requests. Only a SHA-256 hash is stored — the full key is shown once.</p></div></div>
+          <form class="card" id="create-key-form" novalidate>
+            <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> Generate API Key</div>
+            <div class="input-group">
+              <input class="input" name="name" placeholder="Key name, e.g. Production server" maxlength="60" required aria-label="API key name">
+              <select class="input" name="expires" style="max-width:200px" aria-label="Expiry">
+                <option value="">Never expires</option><option value="7">Expires in 7 days</option><option value="30">Expires in 30 days</option>
+                <option value="90">Expires in 90 days</option><option value="365">Expires in 1 year</option>
+              </select>
+              <button class="btn btn-primary" type="submit"><i data-lucide="sparkles"></i> Generate API Key</button>
+            </div>
+          </form>
+          <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="list"></i> Your keys</div><span class="muted" data-key-count></span></div><div data-keys></div></div>
+        </section>
+
+        <!-- ENDPOINTS -->
+        <section class="view" data-view-panel="endpoints">
+          <div class="section-title"><div><h2>Endpoints</h2><p data-ep-summary>Loading…</p></div><a class="btn btn-sm" href="/endpoints.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Public catalogue</a></div>
+          <div class="toolbar"><input class="input grow" type="search" placeholder="Search endpoints…" data-ep-search aria-label="Search endpoints"></div>
+          <div class="cat-filter" data-ep-cats></div>
+          <div class="ep-list" data-ep-list></div>
+        </section>
+
+        <!-- USAGE -->
+        <section class="view" data-view-panel="usage">
+          <div class="section-title"><div><h2>API Usage</h2><p>Aggregated from the api_usage_daily table.</p></div>
+            <select class="input" data-usage-days style="width:auto" aria-label="Range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+          <div class="grid grid-3">
+            <div class="card stat-card"><div class="stat-top">Total requests <i data-lucide="activity"></i></div><b data-u="total" class="skeleton">000</b></div>
+            <div class="card stat-card"><div class="stat-top">Successful <i data-lucide="circle-check"></i></div><b data-u="success" class="skeleton">000</b></div>
+            <div class="card stat-card"><div class="stat-top">Failed <i data-lucide="circle-x"></i></div><b data-u="failed" class="skeleton">000</b></div>
+          </div>
+          <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="calendar"></i> Usage by date</div><div class="chart-box"><canvas id="usage-chart"></canvas></div></div>
+          <div class="grid grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="chart-bar"></i> Usage by endpoint</div><div class="chart-box"><canvas id="endpoint-chart"></canvas></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="table"></i> Endpoint breakdown</div><div data-usage-table></div></div>
+          </div>
+        </section>
+
+        <!-- LOGS -->
+        <section class="view" data-view-panel="logs">
+          <div class="section-title"><div><h2>Request Logs</h2><p>Every request is stored without keys, headers or secrets.</p></div></div>
+          <form class="card toolbar" id="log-filters">
+            <input class="input grow" type="search" name="search" placeholder="Search request id, route or error code" aria-label="Search logs">
+            <select class="input" name="endpoint" aria-label="Endpoint"><option value="">All endpoints</option></select>
+            <select class="input" name="status" aria-label="Status"><option value="">All statuses</option><option value="success">Success</option><option value="failed">Failed</option><option value="400">400</option><option value="401">401</option><option value="403">403</option><option value="404">404</option><option value="429">429</option><option value="500">500</option><option value="502">502</option><option value="503">503</option></select>
+            <input class="input" type="date" name="from" aria-label="From date">
+            <input class="input" type="date" name="to" aria-label="To date">
+            <button class="btn btn-primary" type="submit"><i data-lucide="filter"></i> Apply</button>
+            <button class="btn" type="reset"><i data-lucide="x"></i> Reset</button>
+          </form>
+          <div class="card"><div data-logs></div><div class="pagination" data-pagination></div></div>
+        </section>
+
+        <!-- PLAYGROUND -->
+        <section class="view" data-view-panel="playground">
+          <div class="section-title"><div><h2>API Playground</h2><p>Each endpoint has its own form and URL input. Submit sends a real request to the backend.</p></div></div>
+          <div class="pg-layout">
+            <div class="pg-side">
+              <input class="input" type="search" placeholder="Filter endpoints…" data-pg-search style="margin-bottom:10px" aria-label="Filter endpoints">
+              <div class="ep-list" data-pg-list></div>
+            </div>
+            <div data-pg-mount><div class="empty"><i data-lucide="mouse-pointer-click"></i>Select an endpoint to start.</div></div>
+          </div>
+        </section>
+
+        <!-- DOCS -->
+        <section class="view" data-view-panel="docs">
+          <div class="section-title"><div><h2>Documentation</h2><p>Quick reference for this deployment.</p></div><a class="btn btn-primary btn-sm" href="/documentation.html" target="_blank" rel="noopener"><i data-lucide="book-open"></i> Full documentation</a></div>
+          <div class="grid grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="globe"></i> Base URL</div><div class="route-line"><span data-base-url></span><button class="btn btn-sm btn-ghost" style="margin-left:auto" data-copy-base><i data-lucide="copy"></i></button></div><p class="muted" style="margin-top:10px;font-size:13px">Resolved by the server from APP_URL → VERCEL_URL → localhost.</p></div>
+            <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="lock"></i> Authentication</div><div class="code"><pre>Authorization: Bearer YOUR_API_KEY
+X-API-Key: YOUR_API_KEY</pre></div></div>
+          </div>
+          <div class="card"><div class="card-title" style="margin-bottom:12px"><i data-lucide="code"></i> Quick start</div><div data-doc-code></div></div>
+          <div class="grid grid-3">
+            <a class="card hover" href="/documentation.html#error-codes" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="octagon-alert"></i></div><b>Error codes</b><p class="muted" style="font-size:13px">All error codes and HTTP statuses.</p></a>
+            <a class="card hover" href="/documentation.html#rate-limits" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="gauge"></i></div><b>Rate limits</b><p class="muted" style="font-size:13px">Per-key limits and headers.</p></a>
+            <a class="card hover" href="/documentation.html#providers" target="_blank" rel="noopener"><div class="icon-box"><i data-lucide="plug"></i></div><b>Provider setup</b><p class="muted" style="font-size:13px">Enable download endpoints.</p></a>
+          </div>
+        </section>
+
+        <!-- DATABASE -->
+        <section class="view" data-view-panel="database">
+          <div class="section-title"><div><h2>Database Status</h2><p>Real connectivity check against Neon PostgreSQL. The connection string is never shown.</p></div><button class="btn btn-sm" data-db-check><i data-lucide="refresh-cw"></i> Check now</button></div>
+          <div class="grid grid-2">
+            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="database"></i> Connection</div><div data-db-info></div></div>
+            <div class="card"><div class="card-title" style="margin-bottom:8px"><i data-lucide="sigma"></i> Totals</div><div data-db-totals></div></div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="view" data-view-panel="profile">
+          <div class="section-title"><div><h2>Profile</h2><p>Manage your personal information.</p></div></div>
+          <div class="grid grid-2">
+            <form class="card" id="profile-form" novalidate>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="user-round"></i> Profile Settings</div>
+              <div class="field"><label for="pf-name">Name</label><input class="input" id="pf-name" name="name" maxlength="80" required></div>
+              <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" name="email" type="email" maxlength="254" required></div>
+              <div class="field"><label for="pf-avatar">Avatar URL (https)</label><input class="input" id="pf-avatar" name="avatar_url" type="url" placeholder="https://…" maxlength="500"></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save profile</button>
+            </form>
+            <div class="card"><div class="card-title" style="margin-bottom:14px"><i data-lucide="id-card"></i> Account</div><dl class="kv" data-account></dl></div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" data-view-panel="settings">
+          <div class="section-title"><div><h2>Settings</h2><p>Preferences are stored in the user_settings table.</p></div></div>
+          <div class="grid grid-2">
+            <form class="card" id="prefs-form">
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="palette"></i> Theme &amp; Preferences</div>
+              <div class="field"><label for="st-theme">Theme</label><select class="input" id="st-theme" name="theme"><option value="dark">Dark (monochrome)</option><option value="light">Light (monochrome)</option></select></div>
+              <div class="field"><label for="st-tz">Timezone</label><select class="input" id="st-tz" name="timezone"></select></div>
+              <div class="field"><label class="checkbox"><span class="switch"><input type="checkbox" name="notification_enabled"><span></span></span> In-app notifications for background events</label></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save preferences</button>
+            </form>
+            <form class="card" id="key-settings-form">
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="key-round"></i> API Key Settings</div>
+              <div class="field"><label for="st-exp">Default expiry for new keys</label>
+                <select class="input" id="st-exp" name="default_key_expiry_days"><option value="">Never expires</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
+              <p class="muted" style="font-size:13px;margin-bottom:14px">Rate limit: <b data-rate-limit>—</b> requests/minute per key · Max keys: <b data-max-keys>—</b></p>
+              <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save key settings</button>
+            </form>
+            <form class="card" id="password-form" novalidate>
+              <div class="card-title" style="margin-bottom:14px"><i data-lucide="lock-keyhole"></i> Change Password</div>
+              <div class="field"><label for="cp-current">Current password</label><input class="input" id="cp-current" name="current_password" type="password" autocomplete="current-password" required></div>
+              <div class="field"><label for="cp-new">New password</label><input class="input" id="cp-new" name="new_password" type="password" autocomplete="new-password" required minlength="8"><span class="input-hint">8+ characters, letters and numbers. Other sessions will be signed out.</span></div>
+              <div class="field"><label for="cp-confirm">Confirm new password</label><input class="input" id="cp-confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="key"></i> Update password</button>
+            </form>
+            <div class="card">
+              <div class="card-header"><div class="card-title"><i data-lucide="monitor-smartphone"></i> Session Management</div><button class="btn btn-sm btn-danger" data-logout-all><i data-lucide="log-out"></i> Logout all devices</button></div>
+              <div data-sessions></div>
+            </div>
+            <div class="card" style="grid-column:1/-1">
+              <div class="card-title" style="margin-bottom:8px"><i data-lucide="user-x"></i> Account Settings</div>
+              <p class="muted" style="font-size:14px;margin-bottom:14px">Deleting your account permanently removes your profile, API keys, sessions and request logs.</p>
+              <button class="btn btn-danger" data-delete-account><i data-lucide="trash-2"></i> Delete account</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button data-view="overview"><i data-lucide="house"></i>Home</button>
+      <button data-view="endpoints"><i data-lucide="waypoints"></i>Endpoints</button>
+      <button data-view="api-keys"><i data-lucide="key-round"></i>API Keys</button>
+      <button data-view="logs"><i data-lucide="scroll-text"></i>Logs</button>
+      <button data-view="profile"><i data-lucide="user-round"></i>Profile</button>
+    </nav>
+  </div>
+</body>
+</html>

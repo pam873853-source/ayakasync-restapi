@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Login — AYAKA API</title>
+  <meta name="theme-color" content="#080808">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/lucide.min.js" defer></script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/auth.js"></script>
+</head>
+<body data-page="login">
+  <div class="auth-wrap">
+    <aside class="auth-side">
+      <a href="/" class="logo"><span class="logo-mark">A</span>AYAKA API</a>
+      <div>
+        <h2 class="reveal">Welcome back to your API workspace.</h2>
+        <p class="muted reveal" style="margin-top:14px;max-width:420px;--d:80ms">Secure accounts with bcrypt password hashing, HTTP-only session cookies and brute-force protection.</p>
+      </div>
+      <p class="dim" style="font-size:13px">© <span data-year></span> AYAKA API · AYAKASYNC</p>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card reveal">
+        <a href="/" class="logo" style="margin-bottom:28px;display:inline-flex"><span class="logo-mark">A</span>AYAKA API</a>
+        <h1>Log in</h1>
+        <p class="sub">Access your dashboard and AYAKASYNC keys.</p>
+        <form id="login-form" novalidate>
+        <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+          <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px"><a href="/forgot-password.html" class="muted" style="font-size:13px">Forgot password?</a></div>
+        <p class="input-error" data-form-error></p>
+        <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Log in</button>
+        </form>
+        <p class="auth-alt">No account yet? <a href="/register.html">Create one</a></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
