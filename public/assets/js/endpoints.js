@@ -1,7 +1,7 @@
 // AYAKA API — endpoint catalogue, per-endpoint playground, code generator and documentation.
 import {
   api, errMsg, getMeta, getMe, escapeHtml, highlightJson, icons, icon, toast, copyText, setLoading, initReveal, fmtNum, keychain, isApiKey, maskKey
-} from './app.js?v=20261207';
+} from './app.js?v=20261207b';
 
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */
@@ -363,6 +363,24 @@ function bindCopyCode(root) {
 /* ------------------------------------------------------------------ */
 /*  Catalogue list rendering                                           */
 /* ------------------------------------------------------------------ */
+/** Smoothly animate a freshly swapped panel in (respects reduced motion). */
+export function swapIn(el) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.remove('swap-in');
+  void el.offsetWidth;
+  el.classList.add('swap-in');
+}
+
+/** On stacked (mobile) layouts, glide the panel into view only if its top is off-screen. Never jumps to the page top. */
+export function revealIfHidden(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const topbar = document.querySelector('.topbar, .nav')?.getBoundingClientRect().height || 64;
+  if (r.top >= topbar && r.top < innerHeight * 0.6) return;
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  window.scrollTo({ top: Math.max(0, scrollY + r.top - topbar - 12), behavior });
+}
+
 export function endpointListHtml(endpoints, activeSlug, hrefFn) {
   if (!endpoints.length) return `<div class="empty">${icon('search-x')}Tidak ada endpoint yang cocok dengan filter Anda.</div>`;
   return endpoints.map((e) => `
@@ -389,20 +407,50 @@ async function initEndpointsPage() {
   if (slug) {
     const ep = catalog.endpoints.find((e) => e.slug === slug);
     if (!ep) { root.innerHTML = `<div class="empty">${icon('search-x')}Endpoint tidak ditemukan. <a href="/endpoints.html" style="text-decoration:underline">Lihat semua endpoint</a></div>`; icons(root); return; }
-    document.title = `${ep.name} — AYAKA API`;
     root.innerHTML = `
-      <a href="/endpoints.html?category=${ep.category}" class="btn btn-ghost btn-sm" style="margin-bottom:16px">${icon('arrow-left')} Endpoint ${escapeHtml(ep.category_label)}</a>
+      <a href="/endpoints.html?category=${ep.category}" class="btn btn-ghost btn-sm" style="margin-bottom:16px" data-back>${icon('arrow-left')} Endpoint ${escapeHtml(ep.category_label)}</a>
       <div class="pg-layout">
-        <div class="ep-list">${endpointListHtml(catalog.endpoints.filter((e) => e.category === ep.category), ep.slug, (e) => `/endpoints.html?slug=${e.slug}`)}</div>
-        <div class="grid" style="gap:20px">
-          ${!loggedIn ? `<div class="notice">${icon('info')} <a href="/login.html?next=${encodeURIComponent(location.pathname + location.search)}" style="color:var(--text);text-decoration:underline">Masuk</a> untuk memakai sesi dashboard, atau tempel API key AYAKASYNC di bawah.</div>` : ''}
-          <div data-playground></div>
-          <div><div class="kicker" style="margin-bottom:10px">Dokumentasi</div>${endpointDocHtml(ep, catalog.base_url)}</div>
-        </div>
+        <div class="ep-list" data-detail-list>${endpointListHtml(catalog.endpoints.filter((e) => e.category === ep.category), ep.slug, (e) => `/endpoints.html?slug=${e.slug}`)}</div>
+        <div data-detail></div>
       </div>`;
     icons(root);
-    bindCopyCode(root.querySelector('.doc-ep'));
-    await mountPlayground(root.querySelector('[data-playground]'), ep, { loggedIn, userId });
+    const list = root.querySelector('[data-detail-list]');
+    const detail = root.querySelector('[data-detail]');
+    let current = null;
+    const showDetail = async (target, animate) => {
+      if (current === target.slug) return;
+      current = target.slug;
+      document.title = `${target.name} — AYAKA API`;
+      list.querySelectorAll('.ep-item').forEach((a) => {
+        const on = a.dataset.slug === target.slug;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      detail.innerHTML = `<div class="grid ep-detail" style="gap:20px">
+          ${!loggedIn ? `<div class="notice">${icon('info')} <a href="/login.html?next=${encodeURIComponent(`/endpoints.html?slug=${target.slug}`)}" style="color:var(--text);text-decoration:underline">Masuk</a> untuk memakai sesi dashboard, atau tempel API key AYAKASYNC di bawah.</div>` : ''}
+          <div data-playground></div>
+          <div><div class="kicker" style="margin-bottom:10px">Dokumentasi</div>${endpointDocHtml(target, catalog.base_url)}</div>
+        </div>`;
+      icons(detail);
+      bindCopyCode(detail.querySelector('.doc-ep'));
+      await mountPlayground(detail.querySelector('[data-playground]'), target, { loggedIn, userId });
+      if (animate) swapIn(detail);
+    };
+    list.addEventListener('click', (e) => {
+      const a = e.target.closest('.ep-item');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const target = catalog.endpoints.find((x) => x.slug === a.dataset.slug);
+      if (!target) return;
+      e.preventDefault();
+      history.pushState({ slug: target.slug }, '', `/endpoints.html?slug=${target.slug}`);
+      showDetail(target, true).then(() => revealIfHidden(detail));
+    });
+    window.addEventListener('popstate', () => {
+      const sl = new URLSearchParams(location.search).get('slug');
+      const target = sl && catalog.endpoints.find((x) => x.slug === sl && x.category === ep.category);
+      if (target) showDetail(target, true); else location.reload();
+    });
+    await showDetail(ep, false);
     return;
   }
 

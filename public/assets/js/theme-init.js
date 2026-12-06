@@ -10,3 +10,15 @@
   root.setAttribute('data-theme-pref', pref);
   root.style.colorScheme = light ? 'light' : 'dark';
 })();
+
+// Lock the layout scale: iOS Safari ignores user-scalable=no, so block pinch and ctrl+wheel zoom explicitly.
+(function () {
+  var stop = function (e) { e.preventDefault(); };
+  document.addEventListener('gesturestart', stop, { passive: false });
+  document.addEventListener('gesturechange', stop, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) e.preventDefault();
+  });
+})();

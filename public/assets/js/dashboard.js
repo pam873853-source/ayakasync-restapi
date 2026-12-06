@@ -2,8 +2,8 @@
 import {
   api, errMsg, getMeta, escapeHtml, fmtNum, fmtDate, timeAgo, icons, icon, toast, openModal, confirmModal,
   copyText, setLoading, applyTheme, counter, highlightJson, keychain, moveIndicator, popIcon
-} from './app.js?v=20261207';
-import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS } from './endpoints.js?v=20261207';
+} from './app.js?v=20261207b';
+import { loadCatalog, mountPlayground, statusBadge, endpointListHtml, generateCode, LANGS, swapIn, revealIfHidden } from './endpoints.js?v=20261207b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -206,18 +206,18 @@ async function loadKeys() {
   if (!r.ok) { wrap.innerHTML = `<div class="empty">${escapeHtml(errMsg(r))}</div>`; return; }
   const keys = r.data.data.keys;
   keychain.prune(state.user.id, keys.filter((k) => k.status !== 'revoked').map((k) => k.id));
-  $('[data-key-count]').textContent = `${keys.length} key${keys.length === 1 ? '' : 's'}`;
+  $('[data-key-count]').textContent = `${keys.length} key`;
   if (!keys.length) { wrap.innerHTML = `<div class="empty">${icon('key-round')}Anda belum punya API key. Buat satu di atas.</div>`; icons(wrap); return; }
-  wrap.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Key</th><th>Status</th><th>Request</th><th>Terakhir dipakai</th><th>Dibuat</th><th>Kedaluwarsa</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
+  wrap.innerHTML = `<div class="table-wrap"><table class="table keys-table"><thead><tr><th>Nama</th><th>Key</th><th>Status</th><th>Request</th><th>Terakhir dipakai</th><th>Dibuat</th><th>Kedaluwarsa</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
     ${keys.map((k) => `<tr data-key="${k.id}">
-      <td><b>${escapeHtml(k.name)}</b>${keychain.get(k.id) ? '<div><span class="badge badge-sm" title="Key lengkap diingat di browser ini untuk Playground dan contoh kode">' + icon('bookmark-check') + ' Tersimpan di browser ini</span></div>' : ''}</td>
-      <td class="mono" style="font-size:12.5px">${escapeHtml(k.masked_key)}${keychain.get(k.id) ? ` <button class="btn btn-sm btn-ghost btn-icon" data-copy-full title="Salin key lengkap (dari browser ini)" aria-label="Salin key lengkap">${icon('copy')}</button>` : ''}</td>
-      <td>${keyStatusBadge(k)}</td>
-      <td class="mono">${fmtNum(k.total_requests)}</td>
-      <td class="muted" title="${escapeHtml(fmtDate(k.last_used_at))}">${timeAgo(k.last_used_at)}</td>
-      <td class="muted">${fmtDate(k.created_at, { timeStyle: undefined })}</td>
-      <td class="muted">${k.expires_at ? fmtDate(k.expires_at, { timeStyle: undefined }) : 'Tidak pernah'}</td>
-      <td><div style="display:flex;gap:6px;justify-content:flex-end;align-items:center">
+      <td class="kt-name"><b>${escapeHtml(k.name)}</b>${keychain.get(k.id) ? '<div><span class="badge badge-sm" title="Key lengkap diingat di browser ini untuk Playground dan contoh kode">' + icon('bookmark-check') + ' Tersimpan di browser ini</span></div>' : ''}</td>
+      <td class="mono kt-key" data-label="Key"><span class="kt-key-text">${escapeHtml(k.masked_key)}</span>${keychain.get(k.id) ? ` <button class="btn btn-sm btn-ghost btn-icon" data-copy-full title="Salin key lengkap (dari browser ini)" aria-label="Salin key lengkap">${icon('copy')}</button>` : ''}</td>
+      <td data-label="Status">${keyStatusBadge(k)}</td>
+      <td class="mono" data-label="Request">${fmtNum(k.total_requests)}</td>
+      <td class="muted" data-label="Terakhir dipakai" title="${escapeHtml(fmtDate(k.last_used_at))}">${timeAgo(k.last_used_at)}</td>
+      <td class="muted" data-label="Dibuat">${fmtDate(k.created_at, { timeStyle: undefined })}</td>
+      <td class="muted" data-label="Kedaluwarsa">${k.expires_at ? fmtDate(k.expires_at, { timeStyle: undefined }) : 'Tidak pernah'}</td>
+      <td class="kt-actions"><div class="kt-actions-row">
         ${k.status !== 'revoked' ? `<label class="switch" title="${k.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}"><input type="checkbox" data-toggle ${k.status === 'active' ? 'checked' : ''} aria-label="Aktif"><span></span></label>` : ''}
         <button class="btn btn-sm btn-ghost btn-icon" data-rename title="Ganti nama" aria-label="Ganti nama">${icon('pencil')}</button>
         <button class="btn btn-sm btn-ghost btn-icon" data-key-logs title="Lihat log" aria-label="Lihat log">${icon('scroll-text')}</button>
@@ -455,16 +455,30 @@ async function loadPlayground(slug) {
   const render = () => {
     const s = $('[data-pg-search]').value.toLowerCase();
     const eps = c.endpoints.filter((e) => !s || `${e.name} ${e.route} ${e.category}`.toLowerCase().includes(s));
+    const keep = list.scrollTop;
     list.innerHTML = endpointListHtml(eps, state.pgActive, (e) => `#playground/${e.slug}`);
     icons(list);
+    list.scrollTop = keep;
   };
   $('[data-pg-search]').oninput = render;
+  // switch endpoints in place: no hash navigation, no list re-render, no jump to the top
+  list.onclick = (e) => {
+    const a = e.target.closest('.ep-item');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const ep = c.endpoints.find((x) => x.slug === a.dataset.slug);
+    if (!ep || ep.slug === state.pgActive) return;
+    showPlayground(ep, true).then(() => revealIfHidden($('[data-pg-mount]')));
+  };
   const target = slug || state.pgActive || c.endpoints[0].slug;
-  await showPlayground(c.endpoints.find((e) => e.slug === target) || c.endpoints[0]);
-  render();
+  const first = !list.children.length;
+  await showPlayground(c.endpoints.find((e) => e.slug === target) || c.endpoints[0], !first);
+  if (first) render();
+  else $$('.ep-item', list).forEach((a) => a.classList.toggle('active', a.dataset.slug === state.pgActive));
+  $('.ep-item.active', list)?.scrollIntoView({ block: 'nearest' });
 }
 
-async function showPlayground(ep) {
+async function showPlayground(ep, animate = false) {
   state.pgActive = ep.slug;
   const mount = $('[data-pg-mount]');
   mount.querySelector('.empty')?.remove();
@@ -478,6 +492,7 @@ async function showPlayground(ep) {
     await mountPlayground(el, ep, { loggedIn: true, userId: state.user.id });
   }
   $$('[data-pg-list] .ep-item').forEach((a) => a.classList.toggle('active', a.dataset.slug === ep.slug));
+  if (animate) swapIn(state.playgrounds.get(ep.slug));
   if (location.hash !== `#playground/${ep.slug}`) history.replaceState(null, '', `#playground/${ep.slug}`);
 }
 
