@@ -596,8 +596,8 @@ textarea.input { height: auto; padding-top: 10px; padding-bottom: 10px; resize: 
 /* =========================================================
    Theme switcher (System / Dark / Light)
    ========================================================= */
-.theme-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, 32px); height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); isolation: isolate; flex-shrink: 0; }
-.theme-switch button { position: relative; z-index: 1; display: grid; place-items: center; border: 0; background: none; color: var(--dim); border-radius: 999px; cursor: pointer; transition: color .2s, transform .14s var(--ease); }
+.theme-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, 32px); height: 34px; padding: 2px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card); isolation: isolate; flex-shrink: 0; }
+.theme-switch button { position: relative; z-index: 1; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 999px; cursor: pointer; transition: color .2s, transform .14s var(--ease); }
 .theme-switch button svg { width: 15px; height: 15px; }
 .theme-switch button:hover { color: var(--text); }
 .theme-switch button[aria-checked="true"] { color: var(--text); }
@@ -609,8 +609,10 @@ textarea.input { height: auto; padding-top: 10px; padding-bottom: 10px; resize: 
 .theme-float { position: fixed; top: 16px; right: 16px; z-index: 40; }
 .sheet-theme { display: none; }
 @media (max-width: 860px) {
-  .topbar-theme { display: none; }
-  .nav-actions .nav-theme { display: none; }
+  .theme-switch.nav-theme, .topbar-theme .theme-switch { grid-template-columns: repeat(3, 28px); height: 32px; }
+  .theme-switch.nav-theme .theme-thumb, .topbar-theme .theme-switch .theme-thumb { width: 28px; height: 26px; }
+  .theme-switch.nav-theme[data-active="dark"] .theme-thumb, .topbar-theme .theme-switch[data-active="dark"] .theme-thumb { transform: translateX(28px); }
+  .theme-switch.nav-theme[data-active="light"] .theme-thumb, .topbar-theme .theme-switch[data-active="light"] .theme-thumb { transform: translateX(56px); }
   .sheet-theme { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 13px; }
   .mobile-menu .theme-switch { margin-top: 8px; }
 }
@@ -619,3 +621,8 @@ textarea.input { height: auto; padding-top: 10px; padding-bottom: 10px; resize: 
 html { transition: background-color .25s; }
 @media (prefers-reduced-motion: reduce) { .theme-switch .theme-thumb { transition: none; } }
 .mobile-theme { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px 4px; margin-top: 6px; border-top: 1px solid var(--border); font-size: 14px; }
+
+@media (max-width: 420px) {
+  .nav .logo-text { display: none; }
+  .nav-actions { gap: 6px; }
+}

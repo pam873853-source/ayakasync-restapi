@@ -209,8 +209,6 @@ function mountThemeSwitchers() {
   document.querySelectorAll('[data-theme-switch]').forEach((el) => { if (!el.querySelector('[data-theme-switcher]')) el.innerHTML = themeSwitcherHtml(); });
   const actions = document.querySelector('.nav .nav-actions');
   if (actions && !actions.querySelector('[data-theme-switcher]')) actions.insertAdjacentHTML('afterbegin', themeSwitcherHtml('nav-theme'));
-  const mobileMenu = document.querySelector('.nav .mobile-menu');
-  if (mobileMenu && !mobileMenu.querySelector('[data-theme-switcher]')) mobileMenu.insertAdjacentHTML('beforeend', `<div class="mobile-theme"><span class="muted">Theme</span>${themeSwitcherHtml()}</div>`);
   const authWrap = document.querySelector('.auth-wrap');
   if (authWrap && !document.querySelector('.theme-float')) authWrap.insertAdjacentHTML('beforeend', `<div class="theme-float">${themeSwitcherHtml()}</div>`);
   icons(document.body);
