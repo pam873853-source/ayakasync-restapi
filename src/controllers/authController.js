@@ -2,6 +2,7 @@ import * as auth from '../services/authService.js';
 import { SESSION_COOKIE, cookieOptions, deleteSessionByToken, listSessions, deleteSession, deleteAllSessions } from '../services/sessionService.js';
 import { sendSuccess, ApiError } from '../utils/response.js';
 import { requireUuid, isUuid } from '../utils/validators.js';
+import { turnstilePublicConfig } from '../services/turnstileService.js';
 import { getMaintenance } from '../services/maintenanceService.js';
 import { loadSession } from '../middleware/auth.js';
 import config from '../utils/config.js';
@@ -55,6 +56,7 @@ export async function providers(req, res) {
   const m = await getMaintenance();
   sendSuccess(req, res, {
     github: { configured: isGithubConfigured(), callback_url: githubCallbackUrl() },
+    turnstile: turnstilePublicConfig(),
     maintenance: { enabled: m.enabled, message: m.message }
   });
 }

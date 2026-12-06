@@ -592,3 +592,30 @@ textarea.input { height: auto; padding-top: 10px; padding-bottom: 10px; resize: 
   .side-nav > .nav-indicator, .bottom-nav > .nav-indicator, .pub-bottom-nav > .nav-indicator { transition: none; }
 }
 .maint-head .icon-box, .connected-row .icon-box, .maint-screen-card .icon-box { margin-bottom: 0; flex-shrink: 0; }
+
+/* =========================================================
+   Theme switcher (System / Dark / Light)
+   ========================================================= */
+.theme-switch { position: relative; display: inline-grid; grid-template-columns: repeat(3, 32px); height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); isolation: isolate; flex-shrink: 0; }
+.theme-switch button { position: relative; z-index: 1; display: grid; place-items: center; border: 0; background: none; color: var(--dim); border-radius: 999px; cursor: pointer; transition: color .2s, transform .14s var(--ease); }
+.theme-switch button svg { width: 15px; height: 15px; }
+.theme-switch button:hover { color: var(--text); }
+.theme-switch button[aria-checked="true"] { color: var(--text); }
+.theme-switch button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.theme-switch .theme-thumb { position: absolute; z-index: 0; top: 2px; left: 2px; width: 32px; height: 28px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border-strong);
+  transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+.theme-switch[data-active="dark"] .theme-thumb { transform: translateX(32px); }
+.theme-switch[data-active="light"] .theme-thumb { transform: translateX(64px); }
+.theme-float { position: fixed; top: 16px; right: 16px; z-index: 40; }
+.sheet-theme { display: none; }
+@media (max-width: 860px) {
+  .topbar-theme { display: none; }
+  .nav-actions .nav-theme { display: none; }
+  .sheet-theme { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  .mobile-menu .theme-switch { margin-top: 8px; }
+}
+.turnstile-box { margin: 4px 0 12px; min-height: 65px; border-radius: 8px; }
+.turnstile-box.invalid { outline: 1px solid var(--danger); outline-offset: 3px; }
+html { transition: background-color .25s; }
+@media (prefers-reduced-motion: reduce) { .theme-switch .theme-thumb { transition: none; } }
+.mobile-theme { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px 4px; margin-top: 6px; border-top: 1px solid var(--border); font-size: 14px; }

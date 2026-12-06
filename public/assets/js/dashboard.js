@@ -999,10 +999,17 @@ function bindShell() {
     if (state.view === 'endpoints' || state.view === 'playground') loadCatalog(true);
     LOADERS[state.view]?.();
   });
-  $('[data-theme-toggle]').addEventListener('click', async () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    api('/api/dashboard/settings', { method: 'PATCH', body: { theme: next } }).then((r) => { if (r.ok) state.settings = r.data.data.settings; });
+  // Theme switcher (System / Dark / Light): persist the preference to user_settings.
+  window.addEventListener('ayaka:theme-pref', (e) => {
+    const pref = e.detail.pref;
+    if (state.settings) state.settings.theme = pref;
+    const sel = $('#st-theme'); if (sel) sel.value = pref;
+    api('/api/dashboard/settings', { method: 'PATCH', body: { theme: pref } }).then((r) => {
+      if (r.ok) state.settings = r.data.data.settings; else toast(errMsg(r), 'error');
+    });
+  });
+  // Resolved colours changed (manual switch or OS change in System mode) → redraw charts.
+  window.addEventListener('ayaka:theme', () => {
     if (['overview', 'usage', 'statistics', 'admin'].includes(state.view)) LOADERS[state.view]();
   });
   document.addEventListener('click', async (e) => {

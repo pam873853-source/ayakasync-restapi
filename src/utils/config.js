@@ -29,6 +29,10 @@ export const config = {
     password: env.ADMIN_PASSWORD || '',
     email: (env.ADMIN_EMAIL || '').trim().toLowerCase()
   },
+  turnstile: {
+    siteKey: env.TURNSTILE_SITE_KEY || env.CLOUDFLARE_SITE_KEY || '',
+    secretKey: env.TURNSTILE_SECRET_KEY || env.CLOUDFLARE_SECRET_KEY || ''
+  },
   github: {
     clientId: env.GITHUB_CLIENT_ID || '',
     clientSecret: env.GITHUB_CLIENT_SECRET || '',

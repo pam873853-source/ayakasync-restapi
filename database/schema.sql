@@ -220,9 +220,19 @@ CREATE TABLE IF NOT EXISTS user_settings (
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT user_settings_user_unique UNIQUE (user_id),
-  CONSTRAINT user_settings_theme_check CHECK (theme IN ('dark', 'light')),
+  CONSTRAINT user_settings_theme_check CHECK (theme IN ('system', 'dark', 'light')),
   CONSTRAINT user_settings_expiry_check CHECK (default_key_expiry_days IS NULL OR default_key_expiry_days BETWEEN 1 AND 3650)
 );
+
+-- Upgrade older databases: allow the "system" theme (follow the OS setting).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_settings_theme_check'
+             AND pg_get_constraintdef(oid) NOT LIKE '%system%') THEN
+    ALTER TABLE user_settings DROP CONSTRAINT user_settings_theme_check;
+    ALTER TABLE user_settings ADD CONSTRAINT user_settings_theme_check CHECK (theme IN ('system', 'dark', 'light'));
+  END IF;
+END $$;
 
 -- ---------------------------------------------------------------------
 -- 10. system_settings

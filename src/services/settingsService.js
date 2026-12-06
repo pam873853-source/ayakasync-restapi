@@ -14,7 +14,7 @@ export async function updateSettings(userId, body) {
   await getSettings(userId);
   const fields = []; const values = [];
   if (body.theme !== undefined) {
-    if (!['dark', 'light'].includes(body.theme)) throw new ApiError(400, 'INVALID_THEME', 'theme must be dark or light');
+    if (!['system', 'dark', 'light'].includes(body.theme)) throw new ApiError(400, 'INVALID_THEME', 'theme must be system, dark or light');
     values.push(body.theme); fields.push(`theme = $${values.length}`);
   }
   if (body.timezone !== undefined) {

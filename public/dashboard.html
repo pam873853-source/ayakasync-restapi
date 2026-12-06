@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/vendor/lucide.min.js" defer></script>
   <script src="/assets/vendor/chart.umd.min.js" defer></script>
@@ -68,7 +69,7 @@
         <h1 data-title>Overview</h1>
         <span class="updated" data-updated></span>
         <button class="btn btn-ghost btn-icon" data-refresh aria-label="Refresh data" title="Refresh"><i data-lucide="refresh-cw"></i></button>
-        <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme" title="Toggle theme"><i data-lucide="sun-moon"></i></button>
+        <div class="topbar-theme" data-theme-switch></div>
         <button class="avatar" data-view="profile" style="border:0;cursor:pointer" aria-label="Profile" data-avatar>?</button>
       </header>
 
@@ -293,7 +294,7 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
           <div class="grid grid-2">
             <form class="card" id="prefs-form">
               <div class="card-title" style="margin-bottom:14px"><i data-lucide="palette"></i> Theme &amp; Preferences</div>
-              <div class="field"><label for="st-theme">Theme</label><select class="input" id="st-theme" name="theme"><option value="dark">Dark (monochrome)</option><option value="light">Light (monochrome)</option></select></div>
+              <div class="field"><label for="st-theme">Theme</label><select class="input" id="st-theme" name="theme"><option value="system">System (follow device)</option><option value="dark">Dark (monochrome)</option><option value="light">Light (monochrome)</option></select></div>
               <div class="field"><label for="st-tz">Timezone</label><select class="input" id="st-tz" name="timezone"></select></div>
               <div class="field"><label class="checkbox"><span class="switch"><input type="checkbox" name="notification_enabled"><span></span></span> In-app notifications for background events</label></div>
               <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save preferences</button>
@@ -349,6 +350,7 @@ X-API-Key: YOUR_API_KEY</pre></div></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-label="All menus" data-sheet>
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-user" data-sheet-user></div>
+      <div class="sheet-theme"><span>Theme</span><div data-theme-switch></div></div>
       <div class="sheet-grid">
         <button class="sheet-item" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
         <button class="sheet-item" data-view="api-keys"><i data-lucide="key-round"></i><span>API Keys</span></button>

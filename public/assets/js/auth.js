@@ -57,6 +57,80 @@ const OAUTH_ERRORS = {
   MAINTENANCE_MODE: 'AYAKA API is under maintenance. Only administrators can log in right now.'
 };
 
+// Public auth providers (GitHub, Cloudflare Turnstile, maintenance), fetched once per page.
+let providersPromise = null;
+function getProviders() {
+  if (!providersPromise) providersPromise = api('/api/auth/providers');
+  return providersPromise;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cloudflare Turnstile (bot protection)                              */
+/* ------------------------------------------------------------------ */
+const captcha = { enabled: false, siteKey: null, action: null, widgetId: null, token: '', el: null, failed: false };
+let turnstileScript = null;
+function loadTurnstileScript() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!turnstileScript) {
+    turnstileScript = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true; s.defer = true;
+      s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile unavailable')));
+      s.onerror = () => reject(new Error('Turnstile script blocked'));
+      document.head.appendChild(s);
+    });
+  }
+  return turnstileScript;
+}
+function renderTurnstile() {
+  if (!window.turnstile || !captcha.el) return;
+  if (captcha.widgetId !== null) { try { window.turnstile.remove(captcha.widgetId); } catch { /* already gone */ } }
+  captcha.token = '';
+  captcha.widgetId = window.turnstile.render(captcha.el, {
+    sitekey: captcha.siteKey,
+    action: captcha.action,
+    theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+    size: 'flexible',
+    callback: (t) => { captcha.token = t; captcha.el.classList.remove('invalid'); },
+    'expired-callback': () => { captcha.token = ''; },
+    'error-callback': () => { captcha.token = ''; return false; }
+  });
+}
+async function initTurnstile(action) {
+  captcha.el = $('[data-turnstile]');
+  if (!captcha.el) return;
+  const r = await getProviders();
+  const t = r.ok ? r.data.data.turnstile : null;
+  if (!t?.enabled || !t.site_key) return; // not configured on the server → no widget, server does not require it
+  captcha.enabled = true; captcha.siteKey = t.site_key; captcha.action = action;
+  captcha.el.classList.remove('hidden');
+  try {
+    await loadTurnstileScript();
+    renderTurnstile();
+    window.addEventListener('ayaka:theme', renderTurnstile);
+  } catch {
+    captcha.failed = true;
+    captcha.el.innerHTML = '<p class="input-error" style="margin:0">The security check could not load. Disable content blockers for this site and reload the page.</p>';
+  }
+}
+// Returns the token to send, or null (and shows an error) if the visitor still has to solve it.
+function captchaToken(form) {
+  if (!captcha.enabled) return undefined;
+  if (captcha.failed || !captcha.token) {
+    captcha.el?.classList.add('invalid');
+    formError(form, captcha.failed ? 'The security check could not load. Reload the page and try again.' : 'Please complete the security check.');
+    return null;
+  }
+  return captcha.token;
+}
+// Tokens are single-use: always get a fresh one after a submit attempt.
+function resetCaptcha() {
+  if (!captcha.enabled || !window.turnstile || captcha.widgetId === null) return;
+  captcha.token = '';
+  try { window.turnstile.reset(captcha.widgetId); } catch { renderTurnstile(); }
+}
+
 // GitHub button state + errors returned by the OAuth callback (?error=CODE).
 async function initGithub() {
   const btn = $('[data-github-btn]');
@@ -66,7 +140,7 @@ async function initGithub() {
   if (!btn) return;
   const next = new URLSearchParams(location.search).get('next');
   if (next) btn.href = `/api/auth/github?next=${encodeURIComponent(safeNext())}`;
-  const r = await api('/api/auth/providers');
+  const r = await getProviders();
   if (r.ok && !r.data.data.github.configured) {
     btn.classList.add('disabled'); btn.setAttribute('aria-disabled', 'true');
     btn.addEventListener('click', (e) => { e.preventDefault(); toast(OAUTH_ERRORS.GITHUB_NOT_CONFIGURED, 'error'); });
@@ -89,11 +163,14 @@ function initLogin() {
     markInvalid(form.login, !login); markInvalid(form.password, !password);
     if (!login || !password) return formError(form, 'Please enter your email or username and your password.');
     if (login.includes('@') && !EMAIL_RE.test(login)) { markInvalid(form.login, true); return formError(form, 'That email address does not look valid.'); }
+    const turnstile_token = captchaToken(form);
+    if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
     setLoading(btn, true, 'Logging in…');
-    const r = await api('/api/auth/login', { method: 'POST', body: { login, password } });
+    const r = await api('/api/auth/login', { method: 'POST', body: { login, password, turnstile_token } });
     setLoading(btn, false);
+    if (!r.ok) resetCaptcha();
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
     toast(`Welcome back, ${r.data.data.user.name}`);
     location.replace(safeNext());
@@ -116,11 +193,14 @@ function initRegister() {
     markInvalid(form.password, !validPassword(password)); if (!validPassword(password)) errors.push('Password needs 8+ characters with letters and numbers.');
     markInvalid(form.confirm, password !== confirm); if (password !== confirm) errors.push('Passwords do not match.');
     if (errors.length) return formError(form, errors[0]);
+    const turnstile_token = captchaToken(form);
+    if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
     setLoading(btn, true, 'Creating account…');
-    const r = await api('/api/auth/register', { method: 'POST', body: { name, email, password, username: username || undefined } });
+    const r = await api('/api/auth/register', { method: 'POST', body: { name, email, password, username: username || undefined, turnstile_token } });
     setLoading(btn, false);
+    if (!r.ok) resetCaptcha();
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
     toast('Account created');
     location.replace('/dashboard.html#api-keys');
@@ -134,11 +214,14 @@ function initForgot() {
     const email = form.email.value.trim();
     markInvalid(form.email, !EMAIL_RE.test(email));
     if (!EMAIL_RE.test(email)) return formError(form, 'Enter a valid email address.');
+    const turnstile_token = captchaToken(form);
+    if (turnstile_token === null) return;
     formError(form, '');
     const btn = form.querySelector('[type=submit]');
     setLoading(btn, true, 'Sending…');
-    const r = await api('/api/auth/forgot-password', { method: 'POST', body: { email } });
+    const r = await api('/api/auth/forgot-password', { method: 'POST', body: { email, turnstile_token } });
     setLoading(btn, false);
+    resetCaptcha();
     if (!r.ok) { formError(form, errMsg(r)); toast(errMsg(r), 'error'); return; }
     const out = $('#forgot-result');
     out.classList.remove('hidden');
@@ -171,5 +254,7 @@ function initReset() {
 document.addEventListener('DOMContentLoaded', () => {
   bindPasswordUi();
   if (page === 'login' || page === 'register') initGithub();
+  const CAPTCHA_ACTIONS = { login: 'login', register: 'register', forgot: 'forgot_password' };
+  if (CAPTCHA_ACTIONS[page]) initTurnstile(CAPTCHA_ACTIONS[page]);
   ({ login: initLogin, register: initRegister, forgot: initForgot, reset: initReset })[page]?.();
 });

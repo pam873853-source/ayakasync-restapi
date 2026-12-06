@@ -106,6 +106,7 @@ npm test                    # atau: BASE_URL=https://domain-anda.vercel.app npm 
 | `ADMIN_EMAIL` | Opsional | Email akun admin (default `<username>@admin.ayaka-api.local`) |
 | `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` | Opsional | Mengaktifkan "Continue with GitHub" |
 | `GITHUB_CALLBACK_URL` | Opsional | Default `<APP_URL>/api/auth/github/callback` |
+| `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | Disarankan | Cloudflare Turnstile (anti-bot) di login, register, lupa password |
 
 4. Deploy, lalu cek `https://domain-anda/api/v1/health`.
 
@@ -131,6 +132,18 @@ Di Admin Panel tekan **Enable maintenance**. Selama aktif:
 4. Akun yang sudah ada bisa menghubungkan GitHub dari **Settings → Connected accounts**. Akun GitHub baru otomatis dibuat. Email yang sudah terdaftar tidak di-link otomatis (harus login lalu hubungkan manual) untuk mencegah pengambilalihan akun.
 
 Tanpa variabel tersebut tombol GitHub tampil nonaktif dengan keterangan "not configured" — tidak ada login palsu.
+
+### Proteksi bot (Cloudflare Turnstile)
+1. Buka [Cloudflare Dashboard → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) → **Add widget**.
+2. Isi nama, tambahkan domain (mis. `ayaka-api.vercel.app`, dan `localhost` untuk uji lokal), mode **Managed**.
+3. Salin **Site Key** → `TURNSTILE_SITE_KEY` dan **Secret Key** → `TURNSTILE_SECRET_KEY` di Vercel, lalu redeploy.
+
+Setelah aktif, form login, register, dan lupa password menampilkan widget Cloudflare. Server memverifikasi setiap token ke `challenges.cloudflare.com/turnstile/v0/siteverify` (token sekali pakai, dicek juga `action`-nya). Tanpa token → `400 CAPTCHA_REQUIRED`, token tidak valid → `403 CAPTCHA_FAILED`. Site key bersifat publik; secret key hanya ada di server dan tidak pernah dikirim ke browser. Jika kedua variabel kosong, proteksi nonaktif (widget tidak tampil).
+
+Untuk uji coba bisa memakai test key resmi Cloudflare: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` (selalu lolos).
+
+### Tema: Sistem, Gelap, Terang
+Pemilih tema 3 mode ada di topbar dashboard, navbar publik, halaman login/register, dan menu sheet di mobile. **Sistem** mengikuti pengaturan perangkat (dan berubah otomatis saat OS berganti mode). Pilihan disimpan di browser dan, untuk user yang login, di tabel `user_settings` sehingga ikut di perangkat lain.
 
 ### Profil permanen
 Nama, username, bio, dan foto profil disimpan di PostgreSQL (foto ≤ 300 KB, divalidasi magic-byte, disajikan dari `/api/avatars/:id`). Refresh atau login dari perangkat lain tetap menampilkan profil yang sama.

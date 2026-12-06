@@ -157,16 +157,84 @@ export function setLoading(btn, loading, text) {
 /* ------------------------------------------------------------------ */
 /*  Theme                                                              */
 /* ------------------------------------------------------------------ */
-export function applyTheme(theme) {
-  const t = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('ayaka-theme', t); } catch { /* ignore */ }
+// Three modes: "system" follows the OS (prefers-color-scheme), "dark" and "light" are fixed.
+export const THEME_PREFS = ['system', 'dark', 'light'];
+const THEME_LABELS = { system: 'System', dark: 'Dark', light: 'Light' };
+const THEME_ICONS = { system: 'monitor', dark: 'moon', light: 'sun' };
+const lightQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+export function themePref() {
+  let p = document.documentElement.dataset.themePref;
+  if (!THEME_PREFS.includes(p)) { try { p = localStorage.getItem('ayaka-theme'); } catch { /* ignore */ } }
+  return THEME_PREFS.includes(p) ? p : 'dark';
 }
-(function bootTheme() {
-  let t = 'dark';
-  try { t = localStorage.getItem('ayaka-theme') || 'dark'; } catch { /* ignore */ }
-  document.documentElement.dataset.theme = t;
-})();
+export function resolveTheme(pref) {
+  if (pref === 'system') return lightQuery?.matches ? 'light' : 'dark';
+  return pref === 'light' ? 'light' : 'dark';
+}
+export function applyTheme(pref) {
+  const p = THEME_PREFS.includes(pref) ? pref : 'dark';
+  const root = document.documentElement;
+  const before = root.dataset.theme;
+  const t = resolveTheme(p);
+  root.dataset.theme = t;
+  root.dataset.themePref = p;
+  root.style.colorScheme = t;
+  try { localStorage.setItem('ayaka-theme', p); } catch { /* ignore */ }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#ffffff' : '#080808');
+  syncThemeSwitchers();
+  if (before !== t) window.dispatchEvent(new CustomEvent('ayaka:theme', { detail: { theme: t, pref: p } }));
+}
+// OS theme changed while in "system" mode → follow it live.
+lightQuery?.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme('system'); });
+
+export function themeSwitcherHtml(extraClass = '') {
+  return `<div class="theme-switch ${extraClass}" role="radiogroup" aria-label="Theme" data-theme-switcher>
+    <span class="theme-thumb" aria-hidden="true"></span>
+    ${THEME_PREFS.map((p) => `<button type="button" role="radio" data-theme-set="${p}" aria-label="${THEME_LABELS[p]} theme" title="${THEME_LABELS[p]}"><i data-lucide="${THEME_ICONS[p]}"></i></button>`).join('')}
+  </div>`;
+}
+export function syncThemeSwitchers() {
+  const p = themePref();
+  document.querySelectorAll('[data-theme-switcher]').forEach((sw) => {
+    sw.dataset.active = p;
+    sw.querySelectorAll('[data-theme-set]').forEach((b) => {
+      const on = b.dataset.themeSet === p;
+      b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+  });
+  document.querySelectorAll('select[data-theme-select]').forEach((sel) => { sel.value = p; });
+}
+function mountThemeSwitchers() {
+  document.querySelectorAll('[data-theme-switch]').forEach((el) => { if (!el.querySelector('[data-theme-switcher]')) el.innerHTML = themeSwitcherHtml(); });
+  const actions = document.querySelector('.nav .nav-actions');
+  if (actions && !actions.querySelector('[data-theme-switcher]')) actions.insertAdjacentHTML('afterbegin', themeSwitcherHtml('nav-theme'));
+  const mobileMenu = document.querySelector('.nav .mobile-menu');
+  if (mobileMenu && !mobileMenu.querySelector('[data-theme-switcher]')) mobileMenu.insertAdjacentHTML('beforeend', `<div class="mobile-theme"><span class="muted">Theme</span>${themeSwitcherHtml()}</div>`);
+  const authWrap = document.querySelector('.auth-wrap');
+  if (authWrap && !document.querySelector('.theme-float')) authWrap.insertAdjacentHTML('beforeend', `<div class="theme-float">${themeSwitcherHtml()}</div>`);
+  icons(document.body);
+  syncThemeSwitchers();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-theme-set]');
+  if (!b) return;
+  const pref = b.dataset.themeSet;
+  if (pref === themePref()) return;
+  applyTheme(pref);
+  popIcon(b);
+  // Let pages persist the choice (the dashboard saves it to user_settings).
+  window.dispatchEvent(new CustomEvent('ayaka:theme-pref', { detail: { pref } }));
+});
+document.addEventListener('keydown', (e) => {
+  const b = e.target.closest?.('[data-theme-set]');
+  if (!b || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const i = THEME_PREFS.indexOf(b.dataset.themeSet);
+  const next = THEME_PREFS[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+  b.parentElement.querySelector(`[data-theme-set="${next}"]`)?.click();
+  b.parentElement.querySelector(`[data-theme-set="${next}"]`)?.focus();
+});
 
 /* ------------------------------------------------------------------ */
 /*  Bi-directional scroll animations                                   */
@@ -467,6 +535,7 @@ async function initHome() {
 /* ------------------------------------------------------------------ */
 document.addEventListener('DOMContentLoaded', () => {
   icons();
+  mountThemeSwitchers();
   initMicroInteractions();
   initNav();
   initReveal();

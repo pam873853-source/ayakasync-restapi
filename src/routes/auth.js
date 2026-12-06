@@ -2,14 +2,15 @@ import { Router } from 'express';
 import * as c from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
 import { blockDuringMaintenance } from '../middleware/maintenance.js';
+import { requireTurnstile } from '../middleware/turnstile.js';
 import { authLimiter, resetLimiter } from '../middleware/rateLimit.js';
 import { asyncHandler as h } from '../utils/response.js';
 
 const r = Router();
-r.post('/register', authLimiter, blockDuringMaintenance, h(c.register));
-r.post('/login', authLimiter, h(c.login));
+r.post('/register', authLimiter, blockDuringMaintenance, requireTurnstile('register'), h(c.register));
+r.post('/login', authLimiter, requireTurnstile('login'), h(c.login));
 r.post('/logout', h(c.logout));
-r.post('/forgot-password', resetLimiter, h(c.forgotPassword));
+r.post('/forgot-password', resetLimiter, requireTurnstile('forgot_password'), h(c.forgotPassword));
 r.post('/reset-password', resetLimiter, h(c.resetPassword));
 r.get('/providers', h(c.providers));
 r.get('/github', authLimiter, h(c.githubStart));

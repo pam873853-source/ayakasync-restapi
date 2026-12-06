@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/vendor/lucide.min.js" defer></script>
   <script type="module" src="/assets/js/app.js"></script>
@@ -49,6 +50,7 @@
           <div class="pw-wrap"><input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
           <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="confirm"><i data-lucide="eye"></i></button></div>
         </div>
+        <div class="turnstile-box hidden" data-turnstile aria-label="Security check"></div>
         <p class="input-error" data-form-error></p>
         <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Create account</button>
         </form>

@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/vendor/lucide.min.js" defer></script>
   <script type="module" src="/assets/js/app.js"></script>
@@ -42,6 +43,7 @@
           <button type="button" class="btn btn-ghost btn-icon pw-toggle" aria-label="Show password" data-pw-toggle="password"><i data-lucide="eye"></i></button></div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin:-4px 0 16px"><a href="/forgot-password.html" class="muted" style="font-size:13px">Forgot password?</a></div>
+        <div class="turnstile-box hidden" data-turnstile aria-label="Security check"></div>
         <p class="input-error" data-form-error></p>
         <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Log in</button>
         </form>
